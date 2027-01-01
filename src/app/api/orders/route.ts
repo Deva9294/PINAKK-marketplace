@@ -103,7 +103,7 @@ export async function POST(request: NextRequest) {
         ? { name: account.name, phone: account.phone, ...(account.email ? { email: account.email } : {}) }
         : {
             name: customer.name.trim(),
-            phone: customer.phone.replace(/[\s-]/g, ""),
+            phone: phoneDigits,
             ...(customer.email ? { email: customer.email.trim() } : {})
           };
 
