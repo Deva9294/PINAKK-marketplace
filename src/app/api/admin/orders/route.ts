@@ -6,7 +6,7 @@ import Order, { type OrderDocument } from "@/models/Order";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const ORDER_STATUSES = ["pending", "confirmed", "processing", "ready", "shipped", "delivered", "cancelled"] as const;
+const ORDER_STATUSES = ["pending", "confirmed", "processing", "ready", "accepted", "shipped", "delivered", "cancelled"] as const;
 
 export async function GET(request: NextRequest) {
   if (!(await isAdminRequest(request))) return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
