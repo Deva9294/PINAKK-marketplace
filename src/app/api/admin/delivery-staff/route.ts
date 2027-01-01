@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   try {
     await connectToDatabase();
     const staff = await User.find({ role: "delivery" })
-      .select("name phone email active createdAt")
+      .select("name phone email active createdAt deliveryProfile")
       .sort({ createdAt: -1 })
       .lean();
     return NextResponse.json({ ok: true, staff });
