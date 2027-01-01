@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { Product } from "@/lib/products";
 import { catalogueCategories, type CatalogueCategory } from "@/lib/catalogue";
+import PinakkPincodeChecker from "@/components/PinakkPincodeChecker";
 
 type CartItem = { id: string; qty: number };
 
@@ -77,6 +78,8 @@ export default function Storefront() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
   const [wishlist, setWishlist] = useState<string[]>([]);
+  const [groupFilter, setGroupFilter] = useState("");
+  const [cartOpen, setCartOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -110,15 +113,22 @@ export default function Storefront() {
   const count = cart.reduce((sum, item) => sum + item.qty, 0);
   const availableCategories = ["All", ...categoryRecords.map(item => item.name)];
   const selectedCategorySlug = categoryRecords.find(item => item.name === category)?.slug;
+  const coreCategoryGroups = [
+    { title: "School Courses & Books", subtitle: "KG to Class 12", icon: BookOpen, categories: ["School Courses & Books"] },
+    { title: "Stationery & Paper", subtitle: "School and office essentials", icon: Pencil, categories: ["Stationery", "Copy & Notebook"] },
+    { title: "School Bags & Travel", subtitle: "Bags and everyday carry", icon: Briefcase, categories: ["General Items", "Belt & Fashion Accessories"] },
+    { title: "Perfumes & Personal Care", subtitle: "Fragrance and daily care", icon: Gift, categories: ["Perfume & Fragrance", "General Items"] },
+    { title: "Tirpal Nets & Utility", subtitle: "Outdoor and utility range", icon: Home, categories: ["Net Products", "Tirpal & Tarpaulin"] }
+  ];
   const filtered = useMemo(
     () => catalogue.filter(p =>
-      (category === "All" || p.category === category || (!!selectedCategorySlug && !!p.slug && p.slug.startsWith(selectedCategorySlug + "-"))) &&
+      (groupFilter ? coreCategoryGroups.find(group => group.title === groupFilter)?.categories.includes(p.category) : (category === "All" || p.category === category || (!!selectedCategorySlug && !!p.slug && p.slug.startsWith(selectedCategorySlug + "-")))) &&
       (p.name.toLowerCase().includes(query.toLowerCase()) ||
         p.category.toLowerCase().includes(query.toLowerCase()) ||
         (p.description || "").toLowerCase().includes(query.toLowerCase()) ||
         (p.subcategory || "").toLowerCase().includes(query.toLowerCase()))
     ),
-    [query, category, selectedCategorySlug, catalogue]
+    [query, category, groupFilter, selectedCategorySlug, catalogue]
   );
   const suggestions = useMemo(
     () => query.trim() ? catalogue.filter(p => (p.name + " " + (p.subcategory || "")).toLowerCase().includes(query.toLowerCase())).slice(0, 5) : [],
@@ -135,6 +145,7 @@ export default function Storefront() {
   }
   function chooseCategory(value: string) {
     setCategory(value);
+    setGroupFilter("");
     setQuery("");
     setMobileMenu(false);
     document.getElementById("pk-products")?.scrollIntoView({ behavior: "smooth" });
@@ -183,8 +194,9 @@ export default function Storefront() {
         </div>
         <Link className="pk-action-link" href="/customer"><UserRound /><span>Account</span></Link>
         <Link className="pk-action-link pk-wishlist-link" href="/customer"><Heart /><span>Saved</span>{wishlist.length > 0 && <b>{wishlist.length}</b>}</Link>
-        <Link className="pk-bag-link" href="/cart"><ShoppingBag /><span>Bag</span><b>{count}</b></Link>
+        <button type="button" className="pk-bag-link" onClick={() => setCartOpen(true)} aria-label={"Open shopping bag, " + count + " items"} aria-expanded={cartOpen}><ShoppingBag /><span>Bag</span><b>{count}</b></button>
       </header>
+      <div className="pk-delivery-strip"><PinakkPincodeChecker /></div>
 
       <nav className={mobileMenu ? "pk-navigation is-open" : "pk-navigation"} aria-label="Main navigation">
         <div className="pk-nav-inner">
@@ -210,6 +222,18 @@ export default function Storefront() {
         <div className="pk-hero-visual">
           <Image key={active.image} src={active.image} alt={active.alt} fill priority sizes="(max-width: 700px) 100vw, 58vw" />
           <div className="pk-hero-sticker"><span>PINAKK</span><b>Good finds<br />live here.</b><Sparkles size={20} /></div>
+        </div>
+      </section>
+
+      <section className="pk-core-rail" aria-label="Shop core categories">
+        <div className="pk-core-rail-heading"><span className="pk-kicker">SHOP BY COLLECTION</span><h2>Everything you need, thoughtfully grouped.</h2></div>
+        <div className="pk-core-rail-items">
+          {coreCategoryGroups.map(group => {
+            const Icon = group.icon;
+            return <button key={group.title} className={groupFilter === group.title ? "active" : ""} onClick={() => { setCategory("All"); setGroupFilter(group.title); setQuery(""); document.getElementById("pk-products")?.scrollIntoView({ behavior: "smooth" }); }}>
+              <span><Icon size={21} /></span><b>{group.title}</b><small>{group.subtitle}</small>
+            </button>;
+          })}
         </div>
       </section>
 
@@ -254,11 +278,11 @@ export default function Storefront() {
       <section className="pk-products-section" id="pk-products" aria-labelledby="pk-products-title">
         <div className="pk-section pk-products-inner">
           <div className="pk-section-heading">
-            <div><span className="pk-kicker">{catalogueSource === "database" ? "FROM THE PINAKK STORE" : "CATALOGUE TEMPORARILY UNAVAILABLE"}</span><h2 id="pk-products-title">{query ? "Your search results" : category === "All" ? "Worth a closer look." : category + " collection"}</h2><p>Everyday essentials at prices you'll love.</p></div>
+            <div><span className="pk-kicker">{catalogueSource === "database" ? "FROM THE PINAKK STORE" : "CATALOGUE TEMPORARILY UNAVAILABLE"}</span><h2 id="pk-products-title">{query ? "Your search results" : groupFilter || (category === "All" ? "Worth a closer look." : category + " collection")}</h2><p>Everyday essentials at prices you'll love.</p></div>
             <div className="pk-products-heading-actions"><span className="pk-result-count">{filtered.length} items</span><Link href="/products" className="pk-view-all-products">View all products <ArrowUpRight size={15} /></Link></div>
           </div>
           <div className="pk-filter-row">
-            {availableCategories.slice(0, 9).map(item => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}
+            {availableCategories.slice(0, 9).map(item => <button key={item} className={!groupFilter && category === item ? "active" : ""} onClick={() => { setGroupFilter(""); setCategory(item); }}>{item}</button>)}
           </div>
           <div className="pk-product-grid">
             {filtered.slice(0, 12).map(p => <article className="pk-product-card" key={p.id}>
@@ -272,7 +296,7 @@ export default function Storefront() {
                 <Link href={"/product/" + p.id} className="pk-product-name">{p.name}</Link>
                 <div className="pk-price-row"><b>₹{p.price.toLocaleString("en-IN")}</b>{p.oldPrice && p.oldPrice > p.price && <del>₹{p.oldPrice.toLocaleString("en-IN")}</del>}{p.oldPrice && p.oldPrice > p.price && <em>{Math.round((1 - p.price / p.oldPrice) * 100)}% off</em>}</div>
                 <small className={p.stock > 0 ? "pk-stock" : "pk-out-stock"}>{p.stock > 0 ? "Available to order" : "Currently unavailable"}</small>
-                <button className="pk-add-button" disabled={p.stock === 0} onClick={() => add(p)}><Plus size={15} /> Add to bag</button>
+                {cart.some(item => item.id === p.id) ? <div className="pk-card-qty"><button aria-label={"Decrease " + p.name + " quantity"} onClick={() => setCart(old => old.map(item => item.id === p.id ? { ...item, qty: Math.max(0, item.qty - 1) } : item).filter(item => item.qty > 0))}>−</button><b>{cart.find(item => item.id === p.id)?.qty || 0}</b><button aria-label={"Increase " + p.name + " quantity"} disabled={(cart.find(item => item.id === p.id)?.qty || 0) >= Math.min(20, p.stock)} onClick={() => add(p)}>+</button></div> : <button className="pk-add-button" disabled={p.stock === 0} onClick={() => add(p)}><Plus size={15} /> Add to bag</button>}
                 <Link href={"/product/" + p.id} className="pk-product-detail-link">View full details <ArrowUpRight size={14} /></Link>
               </div>
             </article>)}
@@ -295,6 +319,26 @@ export default function Storefront() {
         </div>
         <div className="pk-footer-bottom"><span>© {new Date().getFullYear()} PINAKK. All rights reserved.</span><span>Powered by <b>DevaCore</b></span><span>Ashish Stationery & Photocopy · Main Road, Rehti</span></div>
       </footer>
+
+      {cartOpen && (
+        <div className="pk-cart-backdrop" onClick={() => setCartOpen(false)}>
+          <aside className="pk-cart-drawer" role="dialog" aria-modal="true" aria-label="Your shopping bag" onClick={event => event.stopPropagation()}>
+            <header><div><small>YOUR BAG</small><h2>Shopping bag <span>{count}</span></h2></div><button type="button" onClick={() => setCartOpen(false)} aria-label="Close shopping bag"><X size={20}/></button></header>
+            {cart.length === 0 ? <div className="pk-cart-drawer-empty"><ShoppingBag size={34}/><b>Your bag is empty</b><p>Discover something useful for everyday.</p><button type="button" onClick={() => setCartOpen(false)}>Continue shopping</button></div> :
+              <>
+                <div className="pk-cart-drawer-items">{cart.map(item => {
+                  const product = catalogue.find(entry => entry.id === item.id);
+                  return <article key={item.id}>
+                    <div className="pk-cart-drawer-thumb">{product?.image ? <Image src={product.image} alt={product.name} fill unoptimized sizes="72px"/> : <ShoppingBag size={20}/>}</div>
+                    <div className="pk-cart-drawer-info"><b>{product?.name || "Product unavailable"}</b><small>{product?.category || "Catalogue item"}</small><strong>{product ? "₹" + product.price.toLocaleString("en-IN") : "Unavailable"}</strong><div className="pk-card-qty"><button type="button" aria-label="Decrease quantity" onClick={() => setCart(old => old.map(current => current.id === item.id ? {...current,qty:Math.max(0,current.qty-1)} : current).filter(current=>current.qty>0))}>−</button><b>{item.qty}</b><button type="button" aria-label="Increase quantity" disabled={!product || item.qty >= Math.min(20,product.stock)} onClick={() => product && add(product)}>+</button></div></div>
+                  </article>;
+                })}</div>
+                <footer><div><span>Subtotal</span><b>₹{cart.reduce((sum,item)=>sum+(catalogue.find(p=>p.id===item.id)?.price||0)*item.qty,0).toLocaleString("en-IN")}</b></div><small>GST and delivery charges are confirmed at checkout.</small><Link href="/cart" onClick={() => setCartOpen(false)}>View bag & checkout <ArrowRight size={16}/></Link></footer>
+              </>
+            }
+          </aside>
+        </div>
+      )}
 
       <nav className="pk-mobile-nav" aria-label="Mobile navigation">
         <Link href="/"><Home /><small>Home</small></Link>

@@ -11,7 +11,9 @@ export async function GET(request: NextRequest) {
   try {
     await connectToDatabase();
     const status = request.nextUrl.searchParams.get("status");
-    const filter = status && ["pending", "confirmed", "processing", "ready", "shipped", "delivered", "cancelled"].includes(status) ? { status } : {};
+    const validStatuses = ["pending", "confirmed", "processing", "ready", "shipped", "delivered", "cancelled"] as const;
+    type OrderStatus = typeof validStatuses[number];
+    const filter = status && validStatuses.includes(status as OrderStatus) ? { status: status as OrderStatus } : {};
     const page = Math.max(1, Math.min(10000, Number(request.nextUrl.searchParams.get("page")) || 1));
     const limit = 25;
     const [orders, total] = await Promise.all([

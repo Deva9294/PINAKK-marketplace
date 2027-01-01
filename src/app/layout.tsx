@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "../styles/pinakk-premium.css";
 import "leaflet/dist/leaflet.css";
+import PinakkServiceWorker from "@/components/PinakkServiceWorker";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://pinakk-marketplace.onrender.com";
 const siteName = "PINAKK";
 
 export const viewport: Viewport = {
-  themeColor: "#1E40AF",
+  themeColor: "#1E1B4B",
   colorScheme: "light",
 };
 
@@ -19,6 +21,7 @@ export const metadata: Metadata = {
   description:
     "Shop stationery, copies and notebooks, MP Board and NCERT school courses, general items, perfumes, belts, net products and tirpal at PINAKK. Serving Rehti, Sehore and nearby areas.",
   applicationName: siteName,
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "PINAKK" },
   category: "shopping",
   alternates: {
     canonical: "/",
@@ -81,7 +84,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN">
-      <body>{children}</body>
+      <body><PinakkServiceWorker />{children}</body>
     </html>
   );
 }
