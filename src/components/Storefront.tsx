@@ -7,12 +7,13 @@ import {
   ShoppingBag, Search, ArrowUpRight, Truck, ShieldCheck, Headphones,
   Plus, CheckCircle2, Menu, UserRound, Heart, BookOpen, Pencil,
   Briefcase, Gift, Home, PackageCheck, Phone, MapPin, Tag, Grid3X3,
-  Store, X, Sparkles, ArrowRight, Mail
+  Store, X, Sparkles, ArrowRight, ArrowLeft, Mail
 } from "lucide-react";
 import type { Product } from "@/lib/products";
 import { catalogueCategories, type CatalogueCategory } from "@/lib/catalogue";
 
 type CartItem = { id: string; qty: number };
+type HeroSlide = { _id?: string; eyebrow: string; title: string; copy: string; buttonLabel?: string; link?: string; image: string; mobileImage?: string; alt: string; tone: string };
 
 const slides = [
   {
@@ -74,7 +75,7 @@ export default function Storefront() {
   const [categoryRecords, setCategoryRecords] = useState<CatalogueCategory[]>(catalogueCategories);
   const [catalogueSource, setCatalogueSource] = useState<"unavailable" | "database">("unavailable");
   const [catalogueLoading, setCatalogueLoading] = useState(true);
-  const [slide, setSlide] = useState(0);
+  const [slide, setSlide] = useState(0);\n  const [adminSlides, setAdminSlides] = useState<HeroSlide[] | null>(null);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
   const [wishlist, setWishlist] = useState<string[]>([]);
@@ -84,6 +85,20 @@ export default function Storefront() {
       setCart(JSON.parse(localStorage.getItem("pinakk-cart") || "[]"));
       setWishlist(JSON.parse(localStorage.getItem("pinakk-wishlist") || "[]"));
     } catch {}
+    fetch("/api/banners", { cache: "no-store" })
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(data => {
+        if (Array.isArray(data.banners)) {
+          setAdminSlides(data.banners.map((b: any, index: number) => ({
+            _id: String(b._id), eyebrow: b.eyebrow || "FEATURED AT PINAKK",
+            title: b.title || "Discover something useful.",
+            copy: b.subtitle || "", buttonLabel: b.buttonLabel || "Explore collection",
+            link: b.link || "/products", image: b.image, mobileImage: b.mobileImage || "",
+            alt: b.alt || "PINAKK featured collection", tone: ["sand","lavender","mint","blue"][index % 4]
+          })));
+        }
+      })
+      .catch(() => setAdminSlides(null));
     fetch("/api/categories", { cache: "no-store" }).then(r => r.ok ? r.json() : Promise.reject()).then(data => { if (Array.isArray(data.categories)) setCategoryRecords(data.categories.filter((c: CatalogueCategory) => c.active !== false)); }).catch(() => setCategoryRecords(catalogueCategories));
     fetch("/api/products")
       .then(r => r.ok ? r.json() : Promise.reject())
@@ -104,10 +119,12 @@ export default function Storefront() {
 
   useEffect(() => { localStorage.setItem("pinakk-cart", JSON.stringify(cart)); }, [cart]);
   useEffect(() => { localStorage.setItem("pinakk-wishlist", JSON.stringify(wishlist)); }, [wishlist]);
+  const heroSlides = adminSlides && adminSlides.length > 0 ? adminSlides : slides;
   useEffect(() => {
-    const timer = setInterval(() => setSlide(s => (s + 1) % slides.length), 7000);
+    if (heroSlides.length < 2) return;
+    const timer = setInterval(() => setSlide(s => (s + 1) % heroSlides.length), 6500);
     return () => clearInterval(timer);
-  }, []);
+  }, [heroSlides.length]);
 
   const count = cart.reduce((sum, item) => sum + item.qty, 0);
   const availableCategories = ["All", ...categoryRecords.map(item => item.name)];
@@ -147,7 +164,7 @@ export default function Storefront() {
     setTimeout(() => setNotice(""), 1800);
   }
 
-  const active = slides[slide];
+  const active = heroSlides[slide % heroSlides.length];
   const activeCategory = categoryRecords.find(item => item.name === category);
   const categoryTiles = categoryRecords.map(item => ({ title: item.name, sub: item.description, filter: item.name, image: item.image, icon: categoryIconMap[item.name] || PackageCheck }));
 
@@ -203,14 +220,17 @@ export default function Storefront() {
           <span className="pk-eyebrow"><i />{active.eyebrow}</span>
           <h1>{active.title}</h1>
           <p>{active.copy}</p>
-          <button onClick={() => chooseCategory("All")}>{active.cta}<ArrowRight size={17} /></button>
+          <Link href={active.link || "/products"} className="pk-hero-cta">{active.buttonLabel || "Explore collection"}<ArrowRight size={17} /></Link>
           <div className="pk-hero-pagination">
-            {slides.map((item, i) => <button key={item.title} onClick={() => setSlide(i)} className={i === slide ? "active" : ""} aria-label={"Show feature " + (i + 1)} />)}
-            <span>0{slide + 1} <i>/</i> 0{slides.length}</span>
+            <button type="button" onClick={() => setSlide(s => (s - 1 + heroSlides.length) % heroSlides.length)} aria-label="Previous hero slide"><ArrowLeft size={15}/></button>
+            {heroSlides.map((item, i) => <button key={item._id || item.title + i} onClick={() => setSlide(i)} className={i === slide ? "active" : ""} aria-label={"Show hero slide " + (i + 1)} />)}
+            <button type="button" onClick={() => setSlide(s => (s + 1) % heroSlides.length)} aria-label="Next hero slide"><ArrowRight size={15}/></button>
+            <span>{slide + 1} <i>/</i> {heroSlides.length}</span>
           </div>
         </div>
         <div className="pk-hero-visual">
-          <Image key={active.image} src={active.image} alt={active.alt} fill priority sizes="(max-width: 700px) 100vw, 58vw" />
+          <Image key={active.image + (active.mobileImage || "")} src={active.image} alt={active.alt} fill priority sizes="(max-width: 700px) 100vw, 58vw" style={{objectFit:"cover",objectPosition:"center"}} />
+          {active.mobileImage && <img className="pk-hero-mobile-image" src={active.mobileImage} alt={active.alt} />}
           <div className="pk-hero-sticker"><span>PINAKK</span><b>Good finds<br />live here.</b><Sparkles size={20} /></div>
         </div>
       </section>
