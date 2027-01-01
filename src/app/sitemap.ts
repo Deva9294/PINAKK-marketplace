@@ -11,7 +11,8 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const entries: MetadataRoute.Sitemap = [
-    { url: siteUrl, lastModified: now, changeFrequency: "daily", priority: 1 }
+    { url: siteUrl, lastModified: now, changeFrequency: "daily", priority: 1 },
+    ...["about", "blog", "contact", "shipping", "returns", "privacy", "terms"].map(path => ({ url: siteUrl + "/" + path, lastModified: now, changeFrequency: "monthly" as const, priority: 0.5 }))
   ];
   let categoryEntries = catalogueCategories.filter(category => category.active).map(category => ({
     url: siteUrl + "/category/" + category.slug,
