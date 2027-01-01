@@ -171,7 +171,6 @@ export default function Storefront() {
           {mobileMenu ? <X /> : <Menu />}
         </button>
         <Brand />
-        <PinakkPincodeChecker />
         <div className="pk-search-area">
           <form className="pk-search" role="search" onSubmit={e => {
             e.preventDefault();
@@ -196,6 +195,7 @@ export default function Storefront() {
         <Link className="pk-action-link pk-wishlist-link" href="/customer"><Heart /><span>Saved</span>{wishlist.length > 0 && <b>{wishlist.length}</b>}</Link>
         <Link className="pk-bag-link" href="/cart"><ShoppingBag /><span>Bag</span><b>{count}</b></Link>
       </header>
+      <div className="pk-delivery-strip"><PinakkPincodeChecker /></div>
 
       <nav className={mobileMenu ? "pk-navigation is-open" : "pk-navigation"} aria-label="Main navigation">
         <div className="pk-nav-inner">
