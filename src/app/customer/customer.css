@@ -137,3 +137,45 @@
 .pinakk-customer-page .pinakk-account-card form>button{min-height:48px;border-radius:12px!important;background:linear-gradient(135deg,#1e40af,#244fc5)!important;box-shadow:0 8px 18px rgba(30,64,175,.18)}
 .pinakk-customer-page .pinakk-account-header{border-radius:0 0 18px 18px;box-shadow:0 10px 30px rgba(15,23,42,.12)}
 .pinakk-customer-page .pinakk-account-summary article,.pinakk-customer-page .pinakk-account-orders,.pinakk-customer-page .pinakk-account-body>section{border:1px solid rgba(148,163,184,.22)!important;border-radius:16px!important;box-shadow:0 10px 28px rgba(15,23,42,.055)}
+
+
+/* Authenticated customer dashboard: 8px rhythm, clear hierarchy, restrained glass surfaces */
+.pinakk-customer-page{--pc-space-1:8px;--pc-space-2:16px;--pc-space-3:24px;--pc-space-4:32px;--pc-size-sm:12px;--pc-size-body:14px;--pc-size-heading:20px;--pc-size-display:32px;min-height:100svh;padding:24px max(16px,calc((100% - 1180px)/2));background:radial-gradient(ellipse at 8% 0%,rgba(30,64,175,.075),transparent 38%),#f5f7fb!important}
+.pinakk-customer-page .pinakk-account-header{position:sticky;top:10px;z-index:20;border:1px solid rgba(255,255,255,.2);border-radius:16px;background:rgba(30,64,175,.94)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 12px 30px rgba(15,23,42,.13)}
+.pinakk-customer-page .pinakk-account-body{margin:var(--pc-space-4) auto;max-width:1180px}
+.pinakk-customer-page .pinakk-account-welcome{align-items:center;margin:var(--pc-space-3) 0}
+.pinakk-customer-page .pinakk-account-welcome h1{font-size:clamp(26px,4vw,var(--pc-size-display));font-weight:850;letter-spacing:-.04em}
+.pinakk-customer-page .pinakk-account-summary{gap:var(--pc-space-2);margin:var(--pc-space-3) 0}
+.pinakk-customer-page .pinakk-account-summary article,.pinakk-customer-page .pinakk-account-orders,.pinakk-customer-page .pinakk-account-body>section{border:1px solid rgba(148,163,184,.2)!important;border-radius:18px!important;background:rgba(255,255,255,.88)!important;box-shadow:0 12px 32px rgba(15,23,42,.055)!important;backdrop-filter:blur(14px)}
+.pinakk-customer-page .pinakk-account-summary article{gap:var(--pc-space-1);padding:var(--pc-space-2)}
+.pinakk-customer-page .pinakk-account-summary article b{font-size:var(--pc-size-heading);letter-spacing:-.02em}
+.pinakk-customer-page .pinakk-account-summary article small,.pinakk-customer-page .pinakk-account-summary article span{font-size:var(--pc-size-sm)}
+.pinakk-customer-page .pinakk-account-orders{padding:var(--pc-space-3)}
+.pinakk-customer-page .pinakk-account-orders>div:first-child{margin-bottom:var(--pc-space-1)}
+.pinakk-customer-page .pinakk-account-orders h2{font-size:var(--pc-size-heading);font-weight:850;letter-spacing:-.025em}
+.pinakk-customer-page .pinakk-account-orders>article{align-items:flex-start;gap:var(--pc-space-3);padding:var(--pc-space-2) 0}
+.pinakk-customer-page .pinakk-order-meta{min-width:150px}
+.pinakk-customer-page .pinakk-order-meta>strong{font-size:var(--pc-size-heading);color:#111827}
+.pinakk-customer-page .pinakk-order-meta .pa-track-link{padding:8px 10px;border:1px solid rgba(30,64,175,.14);border-radius:9px;background:rgba(30,64,175,.045)}
+.pinakk-customer-page .pinakk-account-body>section[style]{padding:var(--pc-space-3)!important}
+.pinakk-customer-page .pinakk-account-body>section[style]>div[style*="grid"]{gap:var(--pc-space-2)!important}
+.pinakk-customer-page .pinakk-account-body>section[style] article{background:rgba(255,255,255,.94);box-shadow:0 5px 16px rgba(15,23,42,.035)}
+.pinakk-customer-page .pa-footer{max-width:1180px}
+.pinakk-customer-page :where(a,button):focus-visible{outline:3px solid rgba(255,122,0,.35);outline-offset:3px}
+@media(max-width:700px){
+ .pinakk-customer-page{padding:12px}
+ .pinakk-customer-page .pinakk-account-header{top:6px;min-height:58px;padding:9px 12px}
+ .pinakk-customer-page .pinakk-account-body{margin:20px auto}
+ .pinakk-customer-page .pinakk-account-welcome{align-items:flex-start;flex-direction:column;gap:12px}
+ .pinakk-customer-page .pinakk-account-summary{grid-template-columns:1fr 1fr;gap:10px}
+ .pinakk-customer-page .pinakk-account-summary article:last-child{grid-column:1/-1}
+ .pinakk-customer-page .pinakk-account-orders{padding:16px}
+ .pinakk-customer-page .pinakk-account-orders>article{flex-direction:column;gap:12px}
+ .pinakk-customer-page .pinakk-order-meta{align-items:flex-start;min-width:0;width:100%;padding:12px;border-radius:12px;background:rgba(241,245,249,.7)}
+ .pinakk-customer-page .pa-footer{flex-direction:column}
+}
+@media(max-width:380px){
+ .pinakk-customer-page .pinakk-account-summary{grid-template-columns:1fr}
+ .pinakk-customer-page .pinakk-account-summary article:last-child{grid-column:auto}
+ .pinakk-customer-page .pinakk-account-body>section[style]{padding:16px!important}
+}
