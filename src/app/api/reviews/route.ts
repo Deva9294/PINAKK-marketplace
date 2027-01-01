@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
-import { readUserSession } from "@/lib/user-auth";
+import { readUserSession, phoneLookupValues } from "@/lib/user-auth";
 import Review from "@/models/Review";
 import Order from "@/models/Order";
 import User from "@/models/User";
@@ -43,11 +43,14 @@ export async function POST(request: NextRequest) {
   }
   try {
     await connectToDatabase();
-    const [user, order] = await Promise.all([
-      User.findById(session.id).select("name active").lean() as Promise<{name:string;active:boolean}|null>,
-      Order.findOne({ _id: orderId, customerUserId: session.id, status: "delivered", "items.productId": productId })
-        .select("_id items.productId status").lean()
-    ]);
+    const user = await User.findById(session.id).select("name phone active").lean() as {name:string;phone:string;active:boolean}|null;
+    const order = user ? await Order.findOne({
+      _id: orderId, status: "delivered", "items.productId": productId,
+      $or: [
+        { customerUserId: session.id },
+        { customerUserId: null, "customer.phone": { $in: phoneLookupValues(user.phone) } }
+      ]
+    }).select("_id items.productId status").lean() : null;
     if (!user?.active) return NextResponse.json({ ok: false, error: "Customer account unavailable" }, { status: 401 });
     if (!order) return NextResponse.json({ ok: false, error: "Only customers with a delivered order can review this product" }, { status: 403 });
     const already = await Review.findOne({ productId, orderId }).select("_id").lean();
