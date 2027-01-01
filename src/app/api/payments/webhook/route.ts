@@ -21,6 +21,32 @@ export async function POST(request: NextRequest) {
 
   try {
     const event = JSON.parse(rawBody) as any;
+    const refundEntity = event?.payload?.refund?.entity;
+    if (typeof event.event === "string" && event.event.startsWith("refund.") && refundEntity?.payment_id) {
+      await connectToDatabase();
+      const payment = await Payment.findOne({ razorpayPaymentId: refundEntity.payment_id });
+      if (!payment) return NextResponse.json({ ok: true, ignored: true });
+      const refundStatus = refundEntity.status === "processed" ? "processed"
+        : refundEntity.status === "failed" ? "failed" : "pending";
+      const updateFilter = refundStatus === "processed"
+        ? { _id: payment._id }
+        : refundStatus === "failed"
+          ? { _id: payment._id, refundStatus: { $ne: "processed" } }
+          : { _id: payment._id, refundStatus: { $nin: ["processed", "failed"] } };
+      await Payment.updateOne(updateFilter, {
+        $set: {
+          refundId: refundEntity.id || payment.refundId,
+          refundStatus,
+          refundAmount: Number(refundEntity.amount || payment.refundAmount || 0),
+        },
+      });
+      const currentPayment = await Payment.findById(payment._id);
+      if (currentPayment?.refundStatus === "processed" && currentPayment.refundAmount >= currentPayment.amount) {
+        await Order.updateOne({ _id: currentPayment.orderId, paymentStatus: "paid" }, { $set: { paymentStatus: "refunded" } });
+      }
+      return NextResponse.json({ ok: true, refundStatus: currentPayment?.refundStatus || refundStatus });
+    }
+
     const entity = event?.payload?.payment?.entity;
     if (!entity?.order_id) return NextResponse.json({ ok: true, ignored: true });
     await connectToDatabase();
@@ -39,7 +65,11 @@ export async function POST(request: NextRequest) {
         payment.razorpayPaymentId = entity.id || payment.razorpayPaymentId;
         await payment.save();
       }
-      if (order.paymentStatus !== "paid") {
+      // A delayed capture event must never undo a fully processed refund.
+      // Razorpay can retry or deliver events out of order, so refund state is
+      // authoritative once the full captured amount has been returned.
+      const fullyRefunded = payment.refundStatus === "processed" && payment.refundAmount >= payment.amount;
+      if (!fullyRefunded && order.paymentStatus !== "paid" && order.paymentStatus !== "refunded") {
         order.paymentStatus = "paid";
         order.paymentMethod = "razorpay";
         if (order.status === "pending") order.status = "confirmed";
