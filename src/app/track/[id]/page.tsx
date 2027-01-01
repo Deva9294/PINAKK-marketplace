@@ -6,7 +6,7 @@ import { ArrowLeft, PackageCheck, RefreshCw, Truck } from "lucide-react";
 import LiveCourierMap from "@/components/LiveCourierMap";
 
 type TrackingData = {
-  order: { orderNumber: string; status: string; fulfillmentMethod: string };
+  order: { orderNumber: string; status: string; fulfillmentMethod: string; address?: { lat?: number; lng?: number; line1?: string; city?: string } };
   location: null | { lat: number; lng: number; accuracy?: number; updatedAt: string };
   message: string;
 };
@@ -103,7 +103,7 @@ export default function TrackOrderPage() {
           <p>{data.message}</p>
           <div className="pinakk-track-steps">{steps.map((step, i) => <div key={step} className={steps.indexOf(data.order.status) >= i ? "done" : ""}><i/><span>{step}</span></div>)}</div>
         </section>
-        {data.location ? <LiveCourierMap lat={data.location.lat} lng={data.location.lng} updatedAt={data.location.updatedAt} accuracy={data.location.accuracy}/> : <section className="pinakk-track-card"><Truck size={28}/><p>{data.message}</p></section>}
+        {data.location ? <LiveCourierMap lat={data.location.lat} lng={data.location.lng} updatedAt={data.location.updatedAt} accuracy={data.location.accuracy} destination={Number.isFinite(data.order.address?.lat)&&Number.isFinite(data.order.address?.lng)?{lat:data.order.address!.lat!,lng:data.order.address!.lng!}:null} destinationLabel={[data.order.address?.line1,data.order.address?.city].filter(Boolean).join(", ")||"Customer delivery address"}/> : <section className="pinakk-track-card"><Truck size={28}/><p>{data.message}</p></section>}
       </>}
     </section>
   </main>;
