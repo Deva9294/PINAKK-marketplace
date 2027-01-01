@@ -65,7 +65,11 @@ export async function POST(request: NextRequest) {
         payment.razorpayPaymentId = entity.id || payment.razorpayPaymentId;
         await payment.save();
       }
-      if (order.paymentStatus !== "paid") {
+      // A delayed capture event must never undo a fully processed refund.
+      // Razorpay can retry or deliver events out of order, so refund state is
+      // authoritative once the full captured amount has been returned.
+      const fullyRefunded = payment.refundStatus === "processed" && payment.refundAmount >= payment.amount;
+      if (!fullyRefunded && order.paymentStatus !== "paid" && order.paymentStatus !== "refunded") {
         order.paymentStatus = "paid";
         order.paymentMethod = "razorpay";
         if (order.status === "pending") order.status = "confirmed";
