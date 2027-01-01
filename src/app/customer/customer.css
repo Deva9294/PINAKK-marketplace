@@ -179,3 +179,21 @@
  .pinakk-customer-page .pinakk-account-summary article:last-child{grid-column:auto}
  .pinakk-customer-page .pinakk-account-body>section[style]{padding:16px!important}
 }
+
+
+/* Customer area: premium account entry, dashboard cards and mobile order history */
+.pinakk-customer-page{background:radial-gradient(ellipse at 85% 0,rgba(30,64,175,.08),transparent 34%),linear-gradient(180deg,#f4f7fc,#f9fafc)!important}
+.pinakk-customer-page .pa-back{display:inline-flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid #e3e9f2;border-radius:11px;background:rgba(255,255,255,.85);color:#34456a!important;font-size:12px;font-weight:750;box-shadow:0 5px 16px rgba(15,29,58,.04)}
+.pinakk-customer-page .pinakk-account-card{border-radius:24px!important;box-shadow:0 24px 65px rgba(15,29,58,.11)!important;padding:clamp(25px,5vw,40px)!important}
+.pinakk-customer-page .pa-logo{display:flex;align-items:center;justify-content:center;width:54px;height:54px;margin-bottom:20px;border-radius:17px;background:linear-gradient(145deg,#2855d5,#10265f);color:#fff;font-size:20px;font-weight:900;box-shadow:0 10px 22px rgba(30,64,175,.2)}
+.pinakk-customer-page .pinakk-account-card h1{font-size:clamp(25px,4vw,30px);letter-spacing:-.045em}
+.pinakk-customer-page .pinakk-account-card input{min-height:50px;border-radius:12px!important}
+.pinakk-customer-page .pinakk-account-card form>button{min-height:50px;border-radius:12px!important;background:linear-gradient(135deg,#2855d5,#142e78)!important;box-shadow:0 9px 20px rgba(30,64,175,.18);transition:transform .18s,box-shadow .18s}
+.pinakk-customer-page .pinakk-account-card form>button:hover{transform:translateY(-1px);box-shadow:0 13px 25px rgba(30,64,175,.24)}
+.pinakk-customer-page .pa-summary-card,.pinakk-customer-page .pa-order-card,.pinakk-customer-page .pa-profile-card{border:1px solid #e5eaf2!important;border-radius:18px!important;background:rgba(255,255,255,.94)!important;box-shadow:0 10px 28px rgba(15,29,58,.055)!important}
+.pinakk-customer-page .pa-summary-card{padding:18px!important}
+.pinakk-customer-page .pa-order-card{padding:18px!important;transition:transform .18s,box-shadow .18s}
+.pinakk-customer-page .pa-order-card:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(15,29,58,.085)!important}
+.pinakk-customer-page button,.pinakk-customer-page a{transition:color .18s,background .18s,border-color .18s}
+@media(max-width:640px){.pinakk-customer-page{padding:16px 13px}.pinakk-customer-page .pinakk-account-card{margin:25px auto;padding:24px 19px!important;border-radius:19px!important}.pinakk-customer-page .pa-order-card{padding:14px!important}}
+@media(prefers-reduced-motion:reduce){.pinakk-customer-page *{scroll-behavior:auto!important;transition:none!important}}
