@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: category.seoTitle,
     description: category.seoDescription,
     alternates: { canonical: "/category/" + category.slug },
-    openGraph: { type: "website", title: category.seoTitle, description: category.seoDescription, url: siteUrl + "/category/" + category.slug, images: [{ url: category.image, alt: category.name }] }
+    openGraph: { type: "website", title: category.seoTitle, description: category.seoDescription, url: siteUrl + "/category/" + category.slug, images: category.image ? [{ url: category.image, alt: category.name }] : undefined }
   };
 }
 
@@ -75,11 +75,11 @@ export default async function CategoryPage({ params }: Props) {
       </nav>
       <header style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,240px),1fr))", gap: 24, alignItems: "center", background: "#f8fafc", borderRadius: 20, padding: 22 }}>
         <div><p style={{ color: "#1e40af", fontWeight: 700, fontSize: 12, letterSpacing: 1 }}>PINAKK COLLECTION</p><h1 style={{ fontSize: 32, lineHeight: 1.15, margin: "8px 0 12px" }}>{category.name}</h1><p style={{ color: "#475569", lineHeight: 1.7 }}>{category.description}</p></div>
-        <Image src={category.image} alt={category.name + " category illustration"} unoptimized width={360} height={236} style={{ width: "100%", height: "auto", borderRadius: 14 }} priority />
+        {category.image ? <Image src={category.image} alt={category.name + " category illustration"} unoptimized width={360} height={236} style={{ width: "100%", height: "auto", borderRadius: 14 }} priority /> : <div aria-hidden="true" style={{ minHeight: 180, borderRadius: 14, background: "linear-gradient(135deg,#dbeafe,#f1f5f9)", display: "grid", placeItems: "center", color: "#1e40af", fontSize: 54, fontWeight: 800 }}>P✦</div>}
       </header>
       {category.slug === "school-courses-books" && <CourseFinder />}
       <section style={{ marginTop: 30 }}><h2 style={{ fontSize: 22, marginBottom: 14 }}>Browse subcategories</h2><div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))", gap: 10 }}>
-        {category.subcategories.map(item => <div key={item} style={{ display: "flex", alignItems: "center", gap: 9, border: "1px solid #e5e7eb", borderRadius: 12, padding: 9, background: "#fff" }}><Image src={category.image} alt="" unoptimized width={42} height={42} style={{ borderRadius: 8, objectFit: "cover" }} /><span style={{ fontSize: 12, fontWeight: 600 }}>{item}</span></div>)}
+        {(category.subcategories || []).map(item => <div key={item} style={{ display: "flex", alignItems: "center", gap: 9, border: "1px solid #e5e7eb", borderRadius: 12, padding: 9, background: "#fff" }}><Image src={category.image} alt="" unoptimized width={42} height={42} style={{ borderRadius: 8, objectFit: "cover" }} /><span style={{ fontSize: 12, fontWeight: 600 }}>{item}</span></div>)}
       </div></section>
       {!!category.items?.length && <section style={{ marginTop: 28 }}><h2 style={{ fontSize: 22, marginBottom: 12 }}>Complete item list</h2><div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>{category.items.map(item => <span key={item} style={{ border: "1px solid #e2e8f0", borderRadius: 20, background: "#fff", padding: "7px 11px", fontSize: 12, color: "#475569" }}>{item}</span>)}</div></section>}
       <section style={{ marginTop: 32 }}><h2 style={{ fontSize: 22, marginBottom: 14 }}>Available products <span style={{ fontSize: 13, color: "#64748b" }}>({products.length})</span></h2>
