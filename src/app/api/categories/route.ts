@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/admin-auth";
 import { connectToDatabase } from "@/lib/mongodb";
-import Category from "@/models/Category";
+import Category, { type CategoryDocument } from "@/models/Category";
 import { catalogueCategories, schoolCourseOptions, copyNotebookFilters, netTarpaulinOptions } from "@/lib/catalogue";
 
 export const runtime = "nodejs";
@@ -66,7 +66,9 @@ export async function POST(request: NextRequest) {
   if (!validCategory(body)) return NextResponse.json({ ok: false, error: "Category fields are invalid" }, { status: 400 });
   try {
     await connectToDatabase();
-    const category = await Category.create(body);
+    // Runtime validation above narrows the accepted payload; this cast supplies Mongoose's
+    // document type without weakening the external request validation.
+    const category = await Category.create(body as CategoryDocument);
     return NextResponse.json({ ok: true, category }, { status: 201 });
   } catch (error) {
     const duplicate = typeof error === "object" && error !== null && "code" in error && error.code === 11000;
