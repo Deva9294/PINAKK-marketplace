@@ -79,6 +79,7 @@ export default function Storefront() {
   const [searchFocused, setSearchFocused] = useState(false);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [groupFilter, setGroupFilter] = useState("");
+  const [cartOpen, setCartOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -193,7 +194,7 @@ export default function Storefront() {
         </div>
         <Link className="pk-action-link" href="/customer"><UserRound /><span>Account</span></Link>
         <Link className="pk-action-link pk-wishlist-link" href="/customer"><Heart /><span>Saved</span>{wishlist.length > 0 && <b>{wishlist.length}</b>}</Link>
-        <Link className="pk-bag-link" href="/cart"><ShoppingBag /><span>Bag</span><b>{count}</b></Link>
+        <button type="button" className="pk-bag-link" onClick={() => setCartOpen(true)} aria-label={"Open shopping bag, " + count + " items"} aria-expanded={cartOpen}><ShoppingBag /><span>Bag</span><b>{count}</b></button>
       </header>
       <div className="pk-delivery-strip"><PinakkPincodeChecker /></div>
 
@@ -318,6 +319,26 @@ export default function Storefront() {
         </div>
         <div className="pk-footer-bottom"><span>© {new Date().getFullYear()} PINAKK. All rights reserved.</span><span>Powered by <b>DevaCore</b></span><span>Ashish Stationery & Photocopy · Main Road, Rehti</span></div>
       </footer>
+
+      {cartOpen && (
+        <div className="pk-cart-backdrop" onClick={() => setCartOpen(false)}>
+          <aside className="pk-cart-drawer" role="dialog" aria-modal="true" aria-label="Your shopping bag" onClick={event => event.stopPropagation()}>
+            <header><div><small>YOUR BAG</small><h2>Shopping bag <span>{count}</span></h2></div><button type="button" onClick={() => setCartOpen(false)} aria-label="Close shopping bag"><X size={20}/></button></header>
+            {cart.length === 0 ? <div className="pk-cart-drawer-empty"><ShoppingBag size={34}/><b>Your bag is empty</b><p>Discover something useful for everyday.</p><button type="button" onClick={() => setCartOpen(false)}>Continue shopping</button></div> :
+              <>
+                <div className="pk-cart-drawer-items">{cart.map(item => {
+                  const product = catalogue.find(entry => entry.id === item.id);
+                  return <article key={item.id}>
+                    <div className="pk-cart-drawer-thumb">{product?.image ? <Image src={product.image} alt={product.name} fill unoptimized sizes="72px"/> : <ShoppingBag size={20}/>}</div>
+                    <div className="pk-cart-drawer-info"><b>{product?.name || "Product unavailable"}</b><small>{product?.category || "Catalogue item"}</small><strong>{product ? "₹" + product.price.toLocaleString("en-IN") : "Unavailable"}</strong><div className="pk-card-qty"><button type="button" aria-label="Decrease quantity" onClick={() => setCart(old => old.map(current => current.id === item.id ? {...current,qty:Math.max(0,current.qty-1)} : current).filter(current=>current.qty>0))}>−</button><b>{item.qty}</b><button type="button" aria-label="Increase quantity" disabled={!product || item.qty >= Math.min(20,product.stock)} onClick={() => product && add(product)}>+</button></div></div>
+                  </article>;
+                })}</div>
+                <footer><div><span>Subtotal</span><b>₹{cart.reduce((sum,item)=>sum+(catalogue.find(p=>p.id===item.id)?.price||0)*item.qty,0).toLocaleString("en-IN")}</b></div><small>GST and delivery charges are confirmed at checkout.</small><Link href="/cart" onClick={() => setCartOpen(false)}>View bag & checkout <ArrowRight size={16}/></Link></footer>
+              </>
+            }
+          </aside>
+        </div>
+      )}
 
       <nav className="pk-mobile-nav" aria-label="Mobile navigation">
         <Link href="/"><Home /><small>Home</small></Link>
