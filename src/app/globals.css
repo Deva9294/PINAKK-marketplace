@@ -783,3 +783,34 @@ body{-webkit-font-smoothing:antialiased}
  .pk-detail-section{padding:16px;border-radius:15px}
  .pk-detail-benefits{grid-template-columns:1fr 1fr}
 }
+
+
+/* Checkout — clear steps, calm surfaces and persistent order summary */
+.pinakk-account:has(.pinakk-checkout-grid){min-height:100svh;background:radial-gradient(ellipse at 90% 0,rgba(30,64,175,.08),transparent 32%),#f5f7fb}
+.pinakk-account:has(.pinakk-checkout-grid) .pinakk-account-header{max-width:1200px;margin:auto;padding:16px clamp(15px,3vw,32px);border-bottom:1px solid #e6ebf3}
+.pinakk-account:has(.pinakk-checkout-grid) .pinakk-account-body{max-width:1200px;margin:0 auto;padding:clamp(22px,4vw,42px) clamp(14px,3vw,30px) 65px}
+.pinakk-account-welcome{margin-bottom:24px}
+.pinakk-account-welcome small{color:#3155b4;font-size:10px;font-weight:850;letter-spacing:.16em}
+.pinakk-account-welcome h1{margin:8px 0;font-size:clamp(30px,4vw,43px);font-weight:900;letter-spacing:-.055em;color:#101b31}
+.pinakk-account-welcome p{color:#748198;font-size:13px}
+.pinakk-checkout-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(290px,.8fr);gap:22px;align-items:start}
+.pinakk-checkout-grid>.pinakk-account-card{padding:clamp(20px,3vw,30px);border:1px solid #e5eaf2;border-radius:21px;background:rgba(255,255,255,.97);box-shadow:0 14px 38px rgba(15,29,58,.06)}
+.pinakk-checkout-grid>.pinakk-account-card h2{margin:7px 0 17px;font-size:17px;font-weight:850;letter-spacing:-.03em;color:#142344}
+.pinakk-checkout-grid>.pinakk-account-card form,.pinakk-checkout-grid label{gap:7px}
+.pinakk-checkout-grid label{display:flex;flex-direction:column;margin:12px 0;color:#394862;font-size:11px;font-weight:750}
+.pinakk-checkout-grid input:not([type=radio]),.pinakk-checkout-grid textarea{width:100%;min-height:46px;padding:11px 13px;border:1px solid #e1e7f0;border-radius:11px;background:#fbfcfe;color:#17243c;font-size:13px;outline:none;transition:border-color .18s,box-shadow .18s}
+.pinakk-checkout-grid input:focus,.pinakk-checkout-grid textarea:focus{border-color:#8ba5e9;box-shadow:0 0 0 4px rgba(30,64,175,.08)}
+.pinakk-checkout-grid .pa-methods{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}
+.pinakk-checkout-grid .pa-methods label{display:flex;flex-direction:row;align-items:center;gap:8px;margin:0;padding:12px 14px;border:1px solid #e3e9f2;border-radius:12px;background:#f8faff;font-size:11px}
+.pinakk-checkout-grid .pa-location-pin{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:15px;border:1px solid #e3eaf8;border-radius:14px;background:#f7f9ff}
+.pinakk-checkout-grid .pa-location-pin button,.pinakk-checkout-grid .pa-coupon-row button{min-height:39px;padding:0 13px;border:0;border-radius:10px;background:#e8efff;color:#1e40af;font-size:11px;font-weight:800}
+.pinakk-checkout-grid .pa-primary-link{display:inline-flex;align-items:center;justify-content:center;min-height:49px;padding:0 20px;border:0;border-radius:12px;background:linear-gradient(135deg,#2855d5,#142e78);color:white;font-size:12px;font-weight:850;box-shadow:0 9px 20px rgba(30,64,175,.2);cursor:pointer}
+.pinakk-checkout-grid .pa-primary-link:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+.pinakk-checkout-grid aside{position:sticky;top:22px}
+.pinakk-checkout-grid aside h2{font-size:20px!important}
+.pinakk-checkout-grid .pa-checkout-item{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #edf0f5;font-size:11px;color:#59677e}
+.pinakk-checkout-grid .pa-checkout-item b{color:#15264a;white-space:nowrap}
+.pinakk-checkout-grid .pa-coupon-row{display:flex;gap:8px;margin:17px 0}
+.pinakk-checkout-grid .pa-coupon-row input{min-width:0}
+.pk-checkout-hint{font-size:10px;color:#8793a6;font-weight:500}
+@media(max-width:760px){.pinakk-checkout-grid{grid-template-columns:1fr;gap:14px}.pinakk-checkout-grid aside{position:static;grid-row:1}.pinakk-account-welcome h1{font-size:32px}.pinakk-checkout-grid>.pinakk-account-card{padding:18px;border-radius:17px}}
