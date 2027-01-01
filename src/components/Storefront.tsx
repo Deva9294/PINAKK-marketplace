@@ -75,7 +75,8 @@ export default function Storefront() {
   const [categoryRecords, setCategoryRecords] = useState<CatalogueCategory[]>(catalogueCategories);
   const [catalogueSource, setCatalogueSource] = useState<"unavailable" | "database">("unavailable");
   const [catalogueLoading, setCatalogueLoading] = useState(true);
-  const [slide, setSlide] = useState(0);\n  const [adminSlides, setAdminSlides] = useState<HeroSlide[] | null>(null);
+  const [slide, setSlide] = useState(0);
+  const [adminSlides, setAdminSlides] = useState<HeroSlide[] | null>(null);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
   const [wishlist, setWishlist] = useState<string[]>([]);
@@ -89,7 +90,8 @@ export default function Storefront() {
       .then(r => r.ok ? r.json() : Promise.reject())
       .then(data => {
         if (Array.isArray(data.banners)) {
-          setSlide(0);\n          setAdminSlides(data.banners.map((b: any, index: number) => ({
+          setSlide(0);
+          setAdminSlides(data.banners.map((b: any, index: number) => ({
             _id: String(b._id), eyebrow: b.eyebrow || "FEATURED AT PINAKK",
             title: b.title || "Discover something useful.",
             copy: b.subtitle || "", buttonLabel: b.buttonLabel || "Explore collection",
@@ -291,7 +293,8 @@ export default function Storefront() {
                 <button className={wishlist.includes(p.id) ? "is-saved" : ""} onClick={() => toggleWish(p.id)} aria-label="Save to wishlist"><Heart size={18} /></button>
               </div>
               <div className="pk-product-details">
-                <small className="pk-product-category">{p.category}</small>\n                {p.tags?.includes("indicative-price") && <small className="pk-stock">Indicative price · confirm before ordering</small>}
+                <small className="pk-product-category">{p.category}</small>
+                {p.tags?.includes("indicative-price") && <small className="pk-stock">Indicative price · confirm before ordering</small>}
                 <Link href={"/product/" + p.id} className="pk-product-name">{p.name}</Link>
                 <div className="pk-price-row"><b>₹{p.price.toLocaleString("en-IN")}</b>{p.oldPrice && p.oldPrice > p.price && <del>₹{p.oldPrice.toLocaleString("en-IN")}</del>}{p.oldPrice && p.oldPrice > p.price && <em>{Math.round((1 - p.price / p.oldPrice) * 100)}% off</em>}</div>
                 <small className={p.stock > 0 ? "pk-stock" : "pk-out-stock"}>{p.stock > 0 ? "Available to order" : "Currently unavailable"}</small>
