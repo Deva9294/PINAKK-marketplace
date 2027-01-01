@@ -20,7 +20,7 @@ export async function POST(request:NextRequest,context:{params:Promise<{id:strin
   await dbSession.withTransaction(async()=>{
    const order=await Order.findOneAndUpdate(
     {_id:id,customerUserId:session.id,status:{$in:["pending","confirmed","processing","ready"]},paymentStatus:{$ne:"paid"}},
-    {$set:{status:"cancelled"}},
+    {$set:{status:"cancelled"},$push:{statusHistory:{status:"cancelled",note:"Customer cancelled order; reserved stock restored",actorRole:"customer",actorId:String(session.id),createdAt:new Date()}}},
     {new:false,session:dbSession}
    );
    if(!order){
