@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import {NextRequest,NextResponse} from "next/server";
 import {connectToDatabase} from "@/lib/mongodb";
-import {readUserSession} from "@/lib/user-auth";
+import {readUserSession,phoneLookupValues} from "@/lib/user-auth";
 import Order from "@/models/Order";
 import User from "@/models/User";
 import ReturnRequest from "@/models/ReturnRequest";
@@ -19,7 +19,7 @@ export async function POST(request:NextRequest){
   await connectToDatabase();
   const user=await User.findOne({_id:s.id,active:true}).select("name phone").lean() as any;
   if(!user)return NextResponse.json({ok:false,error:"Customer account unavailable"},{status:404});
-  const order=await Order.findOne({_id:b.orderId,customerUserId:s.id,status:"delivered"}).select("orderNumber items createdAt paymentStatus").lean() as any;
+  const order=await Order.findOne({_id:b.orderId,status:"delivered",$or:[{customerUserId:s.id},{customerUserId:null,"customer.phone":{$in:phoneLookupValues(user.phone)}}]}).select("orderNumber items createdAt paymentStatus").lean() as any;
   if(!order)return NextResponse.json({ok:false,error:"Only your delivered orders can be returned"},{status:409});
   const age=Date.now()-new Date(order.createdAt).getTime();
   if(age>7*24*60*60*1000)return NextResponse.json({ok:false,error:"The 7-day return request window has ended"},{status:409});
