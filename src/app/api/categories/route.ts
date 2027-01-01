@@ -1,13 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/admin-auth";
 import { connectToDatabase } from "@/lib/mongodb";
-import Category from "@/models/Category";
+import Category, { type CategoryDocument } from "@/models/Category";
 import { catalogueCategories, schoolCourseOptions, copyNotebookFilters, netTarpaulinOptions } from "@/lib/catalogue";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function validCategory(value: unknown) {
+type CategoryInput = Pick<CategoryDocument, "name" | "slug"> & Partial<CategoryDocument>;
+
+function validCategory(value: unknown): value is CategoryInput {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const v = value as Record<string, unknown>;
   return typeof v.name === "string" && v.name.trim().length > 0 && v.name.length <= 80 &&
