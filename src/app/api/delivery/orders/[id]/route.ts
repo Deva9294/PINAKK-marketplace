@@ -40,7 +40,7 @@ export async function PATCH(request:NextRequest,context:{params:Promise<{id:stri
   if(body.status==="delivered"&&current.paymentMethod==="cash-on-delivery")update.paymentStatus="paid";
   const updated=await Order.findOneAndUpdate(
    {_id:id,deliveryBoyId:session.id,status:current.status},
-   {$set:update,$push:{statusHistory:{status:body.status,note:body.status==="shipped"?"Delivery partner started delivery":"Delivery partner marked order delivered",actorRole:"delivery",actorId:String(session.id),createdAt:new Date()}}},
+   {$set:update,$push:{statusHistory:{status:body.status,note:body.status==="shipped"?"Delivery partner started delivery":"Delivery partner collected COD cash, marked Payment Done and delivered the order",actorRole:"delivery",actorId:String(session.id),createdAt:new Date()}}},
    {new:true,runValidators:true}
   ).select("status").lean();
   if(!updated)return NextResponse.json({ok:false,error:"Delivery status changed in another session. Refresh your assigned orders."},{status:409});
