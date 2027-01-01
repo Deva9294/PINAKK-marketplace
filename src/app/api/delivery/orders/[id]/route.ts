@@ -31,7 +31,7 @@ export async function PATCH(request:NextRequest,context:{params:Promise<{id:stri
    if(!declined)return NextResponse.json({ok:false,error:"Only an accepted delivery can be declined."},{status:409});
    return NextResponse.json({ok:true,status:declined.status});
   }
-  const current=await Order.findOne({_id:id,deliveryBoyId:session.id}).select("status paymentMethod").lean();
+  const current=await Order.findOne({_id:id,fulfillmentMethod:"delivery",deliveryBoyId:session.id}).select("status paymentMethod").lean();
   if(!current)return NextResponse.json({ok:false,error:"Delivery not assigned to this account"},{status:404});
   const allowed:Record<string,string[]>={ready:["shipped"],accepted:["shipped"],shipped:["delivered"]};
   if(!allowed[current.status]?.includes(body.status))return NextResponse.json({ok:false,error:"This delivery update is not allowed"},{status:409});
