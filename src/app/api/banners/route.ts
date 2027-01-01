@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/admin-auth";
 import { connectToDatabase } from "@/lib/mongodb";
-import Banner from "@/models/Banner";
+import Banner, { type BannerDocument } from "@/models/Banner";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
   if (!validBanner(body)) return NextResponse.json({ ok: false, error: "Banner image URL or fields are invalid" }, { status: 400 });
   try {
     await connectToDatabase();
-    const banner = await Banner.create(body);
+    const banner = await Banner.create(body as BannerDocument);
     return NextResponse.json({ ok: true, banner }, { status: 201 });
   } catch (error) {
     console.error("POST /api/banners failed:", error);
