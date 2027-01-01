@@ -8,6 +8,7 @@ const UserSchema = new Schema({
   role: { type: String, enum: ["customer", "delivery"], default: "customer", index: true },
   active: { type: Boolean, default: true },
   addresses: [{ label: String, line1: String, line2: String, city: String, state: String, postalCode: String, isDefault: Boolean }],
+  wishlist: [{ type: Schema.Types.ObjectId, ref: "Product" }],
   deliveryProfile: { city: { type: String, trim: true, maxlength: 100 }, vehicleType: { type: String, enum: ["bicycle","motorcycle","scooter","car","other"] }, vehicleNumber: { type: String, trim: true, uppercase: true, maxlength: 20 }, emergencyContact: { type: String, trim: true, maxlength: 16 }, verifiedAt: { type: Date } },
 }, { timestamps: true, versionKey: false });
 
