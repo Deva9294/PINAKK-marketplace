@@ -5,6 +5,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import Order from "@/models/Order";
 import Product from "@/models/Product";
 import StockMovement from "@/models/StockMovement";
+import { hashOtp } from "@/lib/otp";
 import { generateOtp, hashOtp, sendOtpEmail } from "@/lib/otp";
 
 export const runtime = "nodejs";
@@ -32,21 +33,28 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
   if (body.paymentStatus === "paid") {
     try {
       await connectToDatabase();
-      const current = await Order.findById(id).select("orderNumber fulfillmentMethod paymentMethod paymentStatus status").lean();
+      const current = await Order.findById(id).select("orderNumber fulfillmentMethod paymentMethod paymentStatus status customer.email deliveryOtpHash deliveryOtpExpiresAt deliveryOtpAttempts").lean();
       if (!current) return NextResponse.json({ ok: false, error: "Order not found" }, { status: 404 });
       if (current.fulfillmentMethod !== "pickup") return NextResponse.json({ ok: false, error: "Only store pickup cash payments can be marked paid by admin here." }, { status: 409 });
-      if (current.paymentStatus === "paid") return NextResponse.json({ ok: true, alreadyPaid: true, paymentStatus: "paid" });
-      if (current.status === "cancelled") return NextResponse.json({ ok: false, error: "Cancelled orders cannot be marked paid." }, { status: 409 });
+      if (current.paymentStatus === "paid" && current.status === "delivered") return NextResponse.json({ ok: true, alreadyPaid: true, paymentStatus: "paid", status: "delivered" });
+      if (current.status !== "ready") return NextResponse.json({ ok: false, error: "Pickup order must be Ready before customer collection." }, { status: 409 });
+      if (current.deliveryOtpAttempts >= 5) return NextResponse.json({ ok: false, error: "Too many incorrect OTP attempts. Resend a new OTP." }, { status: 429 });
+      const code = typeof body.otp === "string" ? body.otp.trim() : "";
+      if (!/^[0-9]{6}$/.test(code) || !current.deliveryOtpHash || !current.deliveryOtpExpiresAt || new Date(current.deliveryOtpExpiresAt).getTime() < Date.now()) return NextResponse.json({ ok: false, error: "A valid, unexpired customer pickup OTP is required." }, { status: 400 });
+      if (hashOtp(code, "order:" + id) !== current.deliveryOtpHash) {
+        await Order.updateOne({ _id: id, status: "ready" }, { $inc: { deliveryOtpAttempts: 1 } });
+        return NextResponse.json({ ok: false, error: "Incorrect pickup OTP." }, { status: 400 });
+      }
       const paid = await Order.findOneAndUpdate(
-        { _id: id, fulfillmentMethod: "pickup", paymentMethod: { $in: ["cash-on-delivery", "pay-at-store"] }, paymentStatus: "unpaid", status: current.status },
-        { $set: { paymentStatus: "paid" }, $push: { statusHistory: { status: current.status, note: "Cash received and payment marked done by store admin", actorRole: "admin", actorId: "admin", createdAt: new Date() } } },
+        { _id: id, fulfillmentMethod: "pickup", status: "ready", paymentStatus: "unpaid", deliveryOtpHash: current.deliveryOtpHash },
+        { $set: { paymentStatus: "paid", status: "delivered", deliveryOtpHash: "", deliveryOtpVerifiedAt: new Date() }, $push: { statusHistory: { $each: [{ status: "delivered", note: "Customer pickup OTP verified; cash received and Payment Done by store admin", actorRole: "admin", actorId: "admin", createdAt: new Date() }] } } },
         { new: true, runValidators: true }
-      ).select("orderNumber paymentStatus fulfillmentMethod").lean();
-      if (!paid) return NextResponse.json({ ok: false, error: "Order changed while recording payment. Refresh and try again." }, { status: 409 });
+      ).select("orderNumber paymentStatus fulfillmentMethod status").lean();
+      if (!paid) return NextResponse.json({ ok: false, error: "Order changed while confirming pickup. Refresh and try again." }, { status: 409 });
       return NextResponse.json({ ok: true, order: paid });
     } catch (error) {
-      console.error("PATCH /api/admin/orders payment update failed:", error);
-      return NextResponse.json({ ok: false, error: "Could not update pickup payment status" }, { status: 503 });
+      console.error("PATCH /api/admin/orders pickup handover failed:", error);
+      return NextResponse.json({ ok: false, error: "Could not verify pickup handover" }, { status: 503 });
     }
   }
   if (!allowed.includes(body.status)) return NextResponse.json({ ok: false, error: "Invalid order status" }, { status: 400 });
