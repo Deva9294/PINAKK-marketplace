@@ -49,8 +49,6 @@ export async function POST(request: NextRequest) {
   if (typeof customer.email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email.trim()) || customer.email.trim().length > 254) {
     return NextResponse.json({ ok: false, error: "A valid email address is required for login and order handover OTPs." }, { status: 400 });
   }
-    return NextResponse.json({ ok: false, error: "Please check your email address." }, { status: 400 });
-  }
   if (!["pickup", "delivery"].includes(method)) {
     return NextResponse.json({ ok: false, error: "Please select Store pickup or Home delivery." }, { status: 400 });
   }
