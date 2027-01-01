@@ -16,7 +16,7 @@ export async function PATCH(request:NextRequest,context:{params:Promise<{id:stri
   if(body.status==="accepted"){
    const accepted=await Order.findOneAndUpdate(
     {_id:id,fulfillmentMethod:"delivery",status:"ready",deliveryBoyId:null},
-    {$set:{deliveryBoyId:session.id,status:"accepted"}},
+    {$set:{deliveryBoyId:session.id,status:"accepted"},$push:{statusHistory:{status:"accepted",note:"Delivery partner accepted the order",actorRole:"delivery",actorId:String(session.id),createdAt:new Date()}}},
     {new:true,runValidators:true}
    ).select("status orderNumber").lean();
    if(!accepted)return NextResponse.json({ok:false,error:"This order is no longer available. Refresh the delivery list."},{status:409});
@@ -25,7 +25,7 @@ export async function PATCH(request:NextRequest,context:{params:Promise<{id:stri
   if(body.status==="declined"){
    const declined=await Order.findOneAndUpdate(
     {_id:id,deliveryBoyId:session.id,status:"accepted"},
-    {$set:{deliveryBoyId:null,status:"ready"}},
+    {$set:{deliveryBoyId:null,status:"ready"},$push:{statusHistory:{status:"ready",note:"Delivery partner declined; order returned to available queue",actorRole:"delivery",actorId:String(session.id),createdAt:new Date()}}},
     {new:true,runValidators:true}
    ).select("status").lean();
    if(!declined)return NextResponse.json({ok:false,error:"Only an accepted delivery can be declined."},{status:409});
@@ -40,7 +40,7 @@ export async function PATCH(request:NextRequest,context:{params:Promise<{id:stri
   if(body.status==="delivered"&&current.paymentMethod==="cash-on-delivery")update.paymentStatus="paid";
   const updated=await Order.findOneAndUpdate(
    {_id:id,deliveryBoyId:session.id,status:current.status},
-   {$set:update},
+   {$set:update,$push:{statusHistory:{status:body.status,note:body.status==="shipped"?"Delivery partner started delivery":"Delivery partner marked order delivered",actorRole:"delivery",actorId:String(session.id),createdAt:new Date()}}},
    {new:true,runValidators:true}
   ).select("status").lean();
   if(!updated)return NextResponse.json({ok:false,error:"Delivery status changed in another session. Refresh your assigned orders."},{status:409});
