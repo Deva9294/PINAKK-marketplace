@@ -266,7 +266,7 @@ export default function Storefront() {
           {!catalogueLoading && <div className="pk-product-grid">
             {filtered.slice(0, 12).map(p => <article className="pk-product-card" key={p.id}>
               <div className="pk-product-image">
-                <Link href={"/product/" + p.id} aria-label={"View " + p.name}><Image src={p.image} alt={p.name} fill unoptimized sizes="(max-width: 650px) 45vw, 22vw" /></Link>
+                <Link href={"/product/" + p.id} aria-label={"View " + p.name}><Image src={p.image} alt={p.name} fill unoptimized sizes="(max-width: 650px) 45vw, 22vw" style={{objectFit:"contain",padding:10,background:"#fff"}} /></Link>
                 {p.badge && <span className="pk-product-badge">{p.badge}</span>}
                 <button className={wishlist.includes(p.id) ? "is-saved" : ""} onClick={() => toggleWish(p.id)} aria-label="Save to wishlist"><Heart size={18} /></button>
               </div>
