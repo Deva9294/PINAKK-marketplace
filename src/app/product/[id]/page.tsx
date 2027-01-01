@@ -6,6 +6,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import ProductModel from "@/models/Product";
 import ProductAddButton from "@/components/ProductAddButton";
 import ProductGallery from "@/components/ProductGallery";
+import ProductReviews from "@/components/ProductReviews";
 import { catalogueCategories } from "@/lib/catalogue";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://pinakk-marketplace.onrender.com";
@@ -158,7 +159,8 @@ export default async function ProductPage({ params }: PageProps) {
             {product.oldPrice && product.oldPrice > product.price && <del>₹{product.oldPrice.toLocaleString("en-IN")}</del>}
             {product.oldPrice && product.oldPrice > product.price && <em>{Math.round((1 - product.price / product.oldPrice) * 100)}% off</em>}
           </div>
-          <p className="pk-detail-tax-note">{product.gstRate !== undefined ? "GST " + product.gstRate + "% · " : ""}Final tax and invoice details are shown at checkout.</p>\n          {product.tags.some(tag => ["indicative-price", "illustration-image", "verify-before-sale"].includes(tag)) && <p className="pk-detail-note" role="note">Indicative catalogue listing: the displayed price and illustration are estimates, not a confirmed shop quotation or actual product photo. Please confirm exact brand, size, price and availability with PINAKK before ordering.</p>}
+          <p className="pk-detail-tax-note">{product.gstRate !== undefined ? "GST " + product.gstRate + "% · " : ""}Final tax and invoice details are shown at checkout.</p>
+          {product.tags.some(tag => ["indicative-price", "illustration-image", "verify-before-sale"].includes(tag)) && <p className="pk-detail-note" role="note">Indicative catalogue listing: the displayed price and illustration are estimates, not a confirmed shop quotation or actual product photo. Please confirm exact brand, size, price and availability with PINAKK before ordering.</p>}
           <span className={product.stock > 0 ? "pk-detail-stock" : "pk-detail-stock out"}>{product.stock > 0 ? "In stock · " + product.stock + " available" : "Currently out of stock"}</span>
           <ProductAddButton productId={product.id} productName={product.name} maxQuantity={product.stock} disabled={product.stock < 1 || product.variants.length > 0 || !!product.customDimensions?.enabled} disabledLabel={product.stock < 1 ? "Out of stock" : "Contact store to confirm"} />
           <div className="pk-detail-benefits"><span>✓ COD / Pay at Store</span><span>✓ Order status updates</span><span>✓ Local customer support</span></div>
@@ -203,6 +205,8 @@ export default async function ProductPage({ params }: PageProps) {
         <p>This item supports custom measurements. Contact the store team to confirm the required dimensions, quantity and final quote before placing your order.</p>
         {product.customDimensions.pricePerUnit !== undefined && <p className="pk-detail-custom-price">Indicative rate: ₹{product.customDimensions.pricePerUnit.toLocaleString("en-IN")} / {product.customDimensions.unit || "unit"}</p>}
       </section>}
+
+      <ProductReviews productId={product.id} />
 
       <section className="pk-detail-help"><div><span>NEED HELP BEFORE ORDERING?</span><h2>Ask us about this item.</h2><p>Confirm sizes, variants, availability or delivery details with the PINAKK team.</p></div><a href={"https://wa.me/919685535343?text=" + encodeURIComponent("Hello PINAKK, I need details about " + product.name + " (₹" + product.price + ").")} target="_blank" rel="noreferrer">Chat on WhatsApp ↗</a></section>
       <footer className="pk-detail-footer">© {new Date().getFullYear()} PINAKK · Shop Smart, Live Better · <Link href="/">Back to store</Link></footer>

@@ -59,22 +59,40 @@ export async function PATCH(request: NextRequest, context: Context) {
       if (!(nextPrice > 0)) return NextResponse.json({ ok: false, error: "Enter the actual selling price before publishing this product" }, { status: 400 });
       if (!hasItemImage) return NextResponse.json({ ok: false, error: "Add an item-specific product photo before publishing this product" }, { status: 400 });
     }
-    const previous = typeof update.stock === "number"
-      ? await Product.findById(id).select("name stock").lean()
-      : null;
-    const product = await Product.findByIdAndUpdate(id, { $set: update }, { new: true, runValidators: true });
-    if (!product) return NextResponse.json({ ok: false, error: "Product not found" }, { status: 404 });
-    if (previous && previous.stock !== update.stock) {
-      await StockMovement.create({
-        productId: id, productName: previous.name, type: Number(update.stock) > previous.stock ? "restock" : "adjustment",
-        quantity: Number(update.stock) - previous.stock, beforeStock: previous.stock, afterStock: Number(update.stock),
-        reference: "admin", note: "Stock changed from admin product management"
+
+    // Keep a manual stock edit and its audit-ledger entry in one transaction.
+    // If either write fails, MongoDB rolls both back so inventory cannot drift.
+    const session = await mongoose.startSession();
+    let product: any = null;
+    try {
+      await session.withTransaction(async () => {
+        const previous = typeof update.stock === "number"
+          ? await Product.findById(id).select("name stock").session(session).lean() as any
+          : null;
+        if (typeof update.stock === "number" && !previous) throw new Error("Product not found");
+        product = await Product.findByIdAndUpdate(id, { $set: update }, { new: true, runValidators: true, session });
+        if (!product) throw new Error("Product not found");
+        if (previous && previous.stock !== update.stock) {
+          await StockMovement.create([{
+            productId: id,
+            productName: previous.name,
+            type: Number(update.stock) > previous.stock ? "restock" : "adjustment",
+            quantity: Number(update.stock) - previous.stock,
+            beforeStock: previous.stock,
+            afterStock: Number(update.stock),
+            reference: "admin",
+            note: "Stock changed from admin product management"
+          }], { session });
+        }
       });
+    } finally {
+      await session.endSession();
     }
     return NextResponse.json({ ok: true, product });
   } catch (error) {
     const duplicate = typeof error === "object" && error !== null && "code" in error && error.code === 11000;
     if (duplicate) return NextResponse.json({ ok: false, error: "SKU or slug already exists" }, { status: 409 });
+    if (error instanceof Error && error.message === "Product not found") return NextResponse.json({ ok: false, error: "Product not found" }, { status: 404 });
     console.error("PATCH /api/products/[id] failed:", error);
     return NextResponse.json({ ok: false, error: "Could not update product" }, { status: 500 });
   }

@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
   try {
     await connectToDatabase();
     const order = await Order.findOne({ _id: orderId, "customer.phone": { $in: phoneLookupValues(phone) } })
-      .select("orderNumber status fulfillmentMethod deliveryBoyId")
+      .select("orderNumber status fulfillmentMethod deliveryBoyId address")
       .lean();
     if (!order) return NextResponse.json({ ok: false, error: "Order not found. Check the order link and mobile number." }, { status: 404 });
 
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
         : "Courier tracking appears after the delivery partner starts the delivery and shares GPS.";
     return NextResponse.json({
       ok: true,
-      order: { orderNumber: order.orderNumber, status: order.status, fulfillmentMethod: order.fulfillmentMethod },
+      order: { orderNumber: order.orderNumber, status: order.status, fulfillmentMethod: order.fulfillmentMethod, address: order.address },
       location,
       message
     });

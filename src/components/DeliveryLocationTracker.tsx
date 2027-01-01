@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { MapPin, Radio, Square } from "lucide-react";
+import LiveCourierMap from "@/components/LiveCourierMap";
 
-export default function DeliveryLocationTracker({ orderId }: { orderId: string }) {
+export default function DeliveryLocationTracker({ orderId, destination, destinationLabel }: { orderId: string; destination?: {lat:number;lng:number}|null; destinationLabel?: string }) {
   const [sharing, setSharing] = useState(false);
+  const [position,setPosition]=useState<{lat:number;lng:number;accuracy:number;updatedAt:string}|null>(null);
   const [message, setMessage] = useState("Location sharing is off");
   const [error, setError] = useState("");
   const watchId = useRef<number | null>(null);
@@ -25,6 +27,7 @@ export default function DeliveryLocationTracker({ orderId }: { orderId: string }
     setMessage("Waiting for GPS permission…");
     watchId.current = navigator.geolocation.watchPosition(async position => {
       const now = Date.now();
+      setPosition({lat:position.coords.latitude,lng:position.coords.longitude,accuracy:position.coords.accuracy,updatedAt:new Date(now).toISOString()});
       if (now - lastSent.current < 5000) return;
       lastSent.current = now;
       try {
@@ -52,6 +55,7 @@ export default function DeliveryLocationTracker({ orderId }: { orderId: string }
   return <div className="pinakk-location-share">
     <div><MapPin size={16}/><span>{message}</span></div>
     {error && <small role="alert">{error}</small>}
+    {position&&<LiveCourierMap lat={position.lat} lng={position.lng} updatedAt={position.updatedAt} accuracy={position.accuracy} destination={destination||null} destinationLabel={destinationLabel||"Customer delivery address"}/>}
     {sharing ? <button type="button" onClick={stop}><Square size={14}/> Stop sharing</button> : <button type="button" onClick={start}><Radio size={14}/> Start live GPS</button>}
     <small>Share only while delivering this order. Keep this page open; background tracking may pause when the browser is closed or suspended.</small>
   </div>;

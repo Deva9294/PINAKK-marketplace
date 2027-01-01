@@ -1,0 +1,3 @@
+export default function CustomerLoading() {
+ return <main style={{ minHeight:"70vh",padding:24,background:"#f8fafc" }}><div style={{maxWidth:1100,margin:"30px auto"}}><div style={{height:30,width:240,background:"#e8edf5",borderRadius:9,marginBottom:24}}/><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:14}}>{[1,2,3].map(i=><div key={i} style={{height:112,borderRadius:16,background:"#eef2f7",animation:"pkShimmer 1.4s infinite"}}/>)}</div><div style={{height:220,borderRadius:16,background:"#eef2f7",marginTop:22,animation:"pkShimmer 1.4s infinite"}}/></div><style>{`@keyframes pkShimmer{0%{opacity:.65}50%{opacity:1}100%{opacity:.65}}`}</style></main>;
+}

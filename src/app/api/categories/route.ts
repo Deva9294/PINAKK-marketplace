@@ -7,9 +7,7 @@ import { catalogueCategories, schoolCourseOptions, copyNotebookFilters, netTarpa
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-type CategoryInput = Pick<CategoryDocument, "name" | "slug"> & Partial<CategoryDocument>;
-
-function validCategory(value: unknown): value is CategoryInput {
+function validCategory(value: unknown) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const v = value as Record<string, unknown>;
   return typeof v.name === "string" && v.name.trim().length > 0 && v.name.length <= 80 &&
@@ -68,7 +66,9 @@ export async function POST(request: NextRequest) {
   if (!validCategory(body)) return NextResponse.json({ ok: false, error: "Category fields are invalid" }, { status: 400 });
   try {
     await connectToDatabase();
-    const category = await Category.create(body);
+    // Runtime validation above narrows the accepted payload; this cast supplies Mongoose's
+    // document type without weakening the external request validation.
+    const category = await Category.create(body as CategoryDocument);
     return NextResponse.json({ ok: true, category }, { status: 201 });
   } catch (error) {
     const duplicate = typeof error === "object" && error !== null && "code" in error && error.code === 11000;
