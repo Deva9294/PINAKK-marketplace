@@ -13,9 +13,9 @@ import type { Product } from "@/lib/products";
 import { catalogueCategories, type CatalogueCategory } from "@/lib/catalogue";
 
 type CartItem = { id: string; qty: number };
-type HeroSlide = { _id?: string; eyebrow: string; title: string; copy: string; buttonLabel?: string; link?: string; image: string; mobileImage?: string; alt: string; tone: string };
+type HeroSlide = { _id?: string; eyebrow: string; title: string; copy: string; cta?: string; buttonLabel?: string; link?: string; image: string; mobileImage?: string; alt: string; tone: string };
 
-const slides = [
+const slides: HeroSlide[] = [
   {
     eyebrow: "MADE FOR EVERYDAY DISCOVERIES",
     title: "Small things. Big possibilities.",
@@ -222,7 +222,7 @@ export default function Storefront() {
           <span className="pk-eyebrow"><i />{active.eyebrow}</span>
           <h1>{active.title}</h1>
           <p>{active.copy}</p>
-          <Link href={active.link || "/products"} className="pk-hero-cta">{active.buttonLabel || "Explore collection"}<ArrowRight size={17} /></Link>
+          <Link href={active.link || "/products"} className="pk-hero-cta">{active.buttonLabel || active.cta || "Explore collection"}<ArrowRight size={17} /></Link>
           <div className="pk-hero-pagination">
             <button type="button" onClick={() => setSlide(s => (s - 1 + heroSlides.length) % heroSlides.length)} aria-label="Previous hero slide"><ArrowLeft size={15}/></button>
             {heroSlides.map((item, i) => <button key={item._id || item.title + i} onClick={() => setSlide(i)} className={i === slide ? "active" : ""} aria-label={"Show hero slide " + (i + 1)} />)}
