@@ -46,7 +46,9 @@ export async function POST(request: NextRequest) {
   if (!/^[6-9]\d{9}$/.test(phoneDigits)) {
     return NextResponse.json({ ok: false, error: "Enter a valid Indian mobile number: 10 digits, optionally with +91." }, { status: 400 });
   }
-  if (typeof customer.email !== "string" || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(customer.email.trim()) || customer.email.trim().length > 254) {\n    return NextResponse.json({ ok: false, error: "A valid email address is required for login and order handover OTPs." }, { status: 400 });\n  }\n  if (customer.email !== undefined && (typeof customer.email !== "string" || customer.email.length > 254)) {
+  if (typeof customer.email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email.trim()) || customer.email.trim().length > 254) {
+    return NextResponse.json({ ok: false, error: "A valid email address is required for login and order handover OTPs." }, { status: 400 });
+  }
     return NextResponse.json({ ok: false, error: "Please check your email address." }, { status: 400 });
   }
   if (!["pickup", "delivery"].includes(method)) {
