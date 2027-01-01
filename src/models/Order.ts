@@ -47,6 +47,10 @@ const OrderSchema = new Schema({
     actorId: { type: String, default: "" },
     createdAt: { type: Date, default: Date.now }
   }],
+  deliveryOtpHash: { type: String, default: "" },
+  deliveryOtpExpiresAt: { type: Date, default: null },
+  deliveryOtpAttempts: { type: Number, default: 0 },
+  deliveryOtpVerifiedAt: { type: Date, default: null },
   paymentStatus: { type: String, enum: ["unpaid", "paid", "refunded"], default: "unpaid" },
   paymentMethod: { type: String, enum: ["pay-at-store", "cash-on-delivery", "razorpay"], default: "pay-at-store" },
   customerNote: { type: String, trim: true, maxlength: 500 },
