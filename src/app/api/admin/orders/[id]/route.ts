@@ -5,7 +5,6 @@ import { connectToDatabase } from "@/lib/mongodb";
 import Order from "@/models/Order";
 import Product from "@/models/Product";
 import StockMovement from "@/models/StockMovement";
-import { hashOtp } from "@/lib/otp";
 import { generateOtp, hashOtp, sendOtpEmail } from "@/lib/otp";
 
 export const runtime = "nodejs";
