@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   description:
     "Shop stationery, copies and notebooks, MP Board and NCERT school courses, general items, perfumes, belts, net products and tirpal at PINAKK. Serving Rehti, Sehore and nearby areas.",
   applicationName: siteName,
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "PINAKK" },
   category: "shopping",
   alternates: {
     canonical: "/",
