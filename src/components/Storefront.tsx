@@ -168,7 +168,20 @@ export default function Storefront() {
 
   const active = heroSlides[slide % heroSlides.length];
   const activeCategory = categoryRecords.find(item => item.name === category);
-  const categoryTiles = categoryRecords.map(item => ({ title: item.name, sub: item.description, filter: item.name, image: item.image, icon: categoryIconMap[item.name] || PackageCheck }));
+  const categoryTiles = categoryRecords.map(item => ({
+    title: item.name,
+    sub: item.description,
+    filter: item.name,
+    image: item.image,
+    icon: categoryIconMap[item.name] || PackageCheck,
+    productCount: catalogue.filter(p => p.category === item.name || (!!p.slug && p.slug.startsWith(item.slug + "-"))).length
+  }));
+  const categoryShowcases = categoryRecords
+    .map(item => ({
+      ...item,
+      products: catalogue.filter(p => p.category === item.name || (!!p.slug && p.slug.startsWith(item.slug + "-"))).slice(0, 4)
+    }))
+    .filter(item => item.products.length > 0);
 
   return (
     <main className="pinakk-store">
@@ -254,7 +267,7 @@ export default function Storefront() {
             const Icon = item.icon;
             return <button className={"pk-category-card pk-cat-" + (i % 4)} key={item.title} onClick={() => chooseCategory(item.filter)}>
               <span className="pk-category-photo"><Image src={item.image} alt="" fill unoptimized sizes="(max-width: 700px) 42vw, 22vw" /><i><Icon size={16} /></i></span>
-              <span className="pk-category-info"><b>{item.title}</b><small>{item.sub}</small></span><ArrowUpRight className="pk-category-arrow" size={18} />
+              <span className="pk-category-info"><b>{item.title}</b><small>{item.productCount ? item.productCount + " products available" : "Explore collection"}</small></span><ArrowUpRight className="pk-category-arrow" size={18} />
             </button>;
           })}
         </div>
@@ -307,6 +320,38 @@ export default function Storefront() {
           {!catalogueLoading && filtered.length === 0 && <div className="pk-empty"><Search size={30} /><b>{catalogue.length === 0 ? (catalogueSource === "database" ? "No products have been published yet" : "Product catalogue is unavailable") : "Nothing found just yet"}</b><span>{catalogue.length === 0 ? "The storefront only displays products saved and published in the product database. The store team needs to add products in Admin → Products." : "Try another product name or browse all collections."}</span>{catalogue.length === 0 ? <Link href="/products" className="pk-empty-link">Open all products</Link> : <button onClick={() => { setQuery(""); setCategory("All"); }}>Show all products</button>}</div>}
         </div>
       </section>
+
+      {categoryShowcases.length > 0 && (
+        <section className="pk-category-showcases" aria-label="Shop products by category">
+          {categoryShowcases.map(item => (
+            <div className="pk-category-showcase" key={item.slug}>
+              <div className="pk-category-showcase-heading">
+                <div>
+                  <span className="pk-kicker">SHOP BY CATEGORY</span>
+                  <h2>{item.name}</h2>
+                  <p>{item.description || "Explore useful picks from this collection."}</p>
+                </div>
+                <button type="button" onClick={() => chooseCategory(item.name)}>View category <ArrowUpRight size={16} /></button>
+              </div>
+              <div className="pk-category-showcase-grid">
+                {item.products.map(p => (
+                  <article className="pk-category-product" key={p.id}>
+                    <Link href={"/product/" + p.id} className="pk-category-product-image" aria-label={"View " + p.name}>
+                      <Image src={p.image || "/pinakk-logo.svg"} alt={p.name} fill unoptimized sizes="(max-width: 700px) 42vw, 18vw" />
+                    </Link>
+                    <div className="pk-category-product-copy">
+                      <small>{p.subcategory || item.name}</small>
+                      <Link href={"/product/" + p.id}>{p.name}</Link>
+                      <div><b>₹{p.price.toLocaleString("en-IN")}</b>{p.oldPrice && p.oldPrice > p.price && <del>₹{p.oldPrice.toLocaleString("en-IN")}</del>}</div>
+                      <span className={p.stock > 0 ? "available" : "unavailable"}>{p.stock > 0 ? "In stock" : "Out of stock"}</span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
 
       <section className="pk-story-banner">
         <div className="pk-story-image"><Image src="https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=1200&q=85" alt="Warm everyday home and lifestyle essentials" fill sizes="(max-width: 700px) 100vw, 50vw" /></div>
