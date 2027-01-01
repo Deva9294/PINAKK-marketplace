@@ -89,7 +89,7 @@ export default function Storefront() {
       .then(r => r.ok ? r.json() : Promise.reject())
       .then(data => {
         if (Array.isArray(data.banners)) {
-          setAdminSlides(data.banners.map((b: any, index: number) => ({
+          setSlide(0);\n          setAdminSlides(data.banners.map((b: any, index: number) => ({
             _id: String(b._id), eyebrow: b.eyebrow || "FEATURED AT PINAKK",
             title: b.title || "Discover something useful.",
             copy: b.subtitle || "", buttonLabel: b.buttonLabel || "Explore collection",
