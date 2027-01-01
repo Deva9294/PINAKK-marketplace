@@ -40,6 +40,10 @@ const OrderSchema = new Schema({
   status: { type: String, enum: ["pending", "confirmed", "processing", "ready", "shipped", "delivered", "cancelled"], default: "pending", index: true },
   paymentStatus: { type: String, enum: ["unpaid", "paid", "refunded"], default: "unpaid" },
   paymentMethod: { type: String, enum: ["pay-at-store", "cash-on-delivery", "razorpay"], default: "pay-at-store" },
+  deliveryOtpHash: { type: String, select: false },
+  deliveryOtpExpiresAt: { type: Date, default: null },
+  deliveryOtpIssuedAt: { type: Date, default: null },
+  deliveryOtpVerifiedAt: { type: Date, default: null },
   customerNote: { type: String, trim: true, maxlength: 500 },
 }, { timestamps: true, versionKey: false });
 
