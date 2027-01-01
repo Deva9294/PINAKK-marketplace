@@ -197,3 +197,11 @@
 .pinakk-customer-page button,.pinakk-customer-page a{transition:color .18s,background .18s,border-color .18s}
 @media(max-width:640px){.pinakk-customer-page{padding:16px 13px}.pinakk-customer-page .pinakk-account-card{margin:25px auto;padding:24px 19px!important;border-radius:19px!important}.pinakk-customer-page .pa-order-card{padding:14px!important}}
 @media(prefers-reduced-motion:reduce){.pinakk-customer-page *{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Google sign-in */
+.pinakk-customer-page .pa-google-button{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:48px;margin:18px 0 12px;padding:10px 14px;border:1px solid #d8dee9;border-radius:12px;background:#fff;color:#202938!important;text-decoration:none;font-size:14px;font-weight:750;box-shadow:0 3px 10px rgba(15,23,42,.04);transition:border-color .15s,box-shadow .15s}
+.pinakk-customer-page .pa-google-button:hover{border-color:#9aa9c3;box-shadow:0 5px 14px rgba(15,23,42,.08)}
+.pinakk-customer-page .pa-google-button span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#fff;color:#4285f4;font-size:20px;font-weight:900;font-family:Arial,sans-serif;text-shadow:1px 1px #34a853,-1px -1px #ea4335}
+.pinakk-customer-page .pa-auth-divider{display:flex;align-items:center;gap:12px;margin:13px 0;color:#8a94a4;font-size:9px;font-weight:800;letter-spacing:1px}
+.pinakk-customer-page .pa-auth-divider:before,.pinakk-customer-page .pa-auth-divider:after{content:"";height:1px;flex:1;background:#e8edf4}
