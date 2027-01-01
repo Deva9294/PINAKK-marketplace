@@ -9,7 +9,12 @@ const StockMovementSchema = new Schema({
   afterStock: { type: Number, required: true, min: 0 },
   reference: { type: String, trim: true, maxlength: 80, default: "" },
   note: { type: String, trim: true, maxlength: 300, default: "" },
+  supplier: { type: String, trim: true, maxlength: 160, default: "" },
+  invoiceNumber: { type: String, trim: true, maxlength: 100, default: "" },
+  unitCost: { type: Number, min: 0, default: 0 },
+  totalCost: { type: Number, min: 0, default: 0 },
 }, { timestamps: true, versionKey: false });
 StockMovementSchema.index({ createdAt: -1 });
+StockMovementSchema.index({ type: 1, createdAt: -1 });
 const StockMovement = (mongoose.models.StockMovement as Model<any>) || mongoose.model("StockMovement", StockMovementSchema);
 export default StockMovement;
