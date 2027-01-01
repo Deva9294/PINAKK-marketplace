@@ -23,7 +23,7 @@ export async function PATCH(request:NextRequest){
   if(!application)return NextResponse.json({ok:false,error:"Application not found"},{status:404});
   if(application.status!=="pending")return NextResponse.json({ok:false,error:"This application has already been reviewed"},{status:409});
   if(status==="approved"){
-   const duplicate=await User.findOne({phone:{$in:phoneLookupValues(application.phone)}}).select("_id").lean();
+   const duplicateConditions:Record<string,unknown>[]=[{phone:{$in:phoneLookupValues(application.phone)}}];if(application.email)duplicateConditions.push({email:application.email});const duplicate=await User.findOne({$or:duplicateConditions}).select("_id").lean();
    if(duplicate)return NextResponse.json({ok:false,error:"A user account already exists for this mobile number. Resolve the duplicate before approval."},{status:409});
    await User.create({name:application.name,phone:application.phone,...(application.email?{email:application.email}:{}),passwordHash:application.passwordHash,role:"delivery",active:true,deliveryProfile:{city:application.city,vehicleType:application.vehicleType,vehicleNumber:application.vehicleNumber,emergencyContact:application.emergencyContact,verifiedAt:new Date()}});
   }
