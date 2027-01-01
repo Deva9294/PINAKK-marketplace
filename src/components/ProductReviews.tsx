@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Star } from "lucide-react";
+import type { FormEvent } from "react";
 
 type Review = { _id: string; customerName: string; rating: number; title?: string; comment?: string; verifiedPurchase: boolean; createdAt: string };
 type OrderOption = { _id: string; orderNumber: string; createdAt: string };
@@ -35,7 +35,7 @@ export default function ProductReviews({ productId }: { productId: string }) {
   }
   useEffect(() => { void load(); }, [productId]);
 
-  async function submit(event: React.FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault(); setBusy(true); setMessage("");
     try {
       const response = await fetch("/api/reviews", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId, orderId, rating, title, comment }) });
