@@ -30,11 +30,30 @@ export async function POST(request: NextRequest) {
   const customer = body?.customer;
   const method = body?.fulfillmentMethod;
   const items = body?.items as RequestedItem[] | undefined;
-  if (!customer || typeof customer.name !== "string" || customer.name.trim().length < 2 || customer.name.length > 100 ||
-      typeof customer.phone !== "string" || !/^(?:\+91[- ]?)?[6-9]\d{9}$/.test(customer.phone.replace(/[\s-]/g, "")) ||
-      (customer.email !== undefined && (typeof customer.email !== "string" || customer.email.length > 254)) ||
-      !["pickup", "delivery"].includes(method) || !Array.isArray(items) || items.length < 1 || items.length > 50) {
-    return NextResponse.json({ ok: false, error: "Customer, fulfilment method or items are invalid" }, { status: 400 });
+
+  if (!customer || typeof customer.name !== "string" ||
+      customer.name.trim().length < 2 || customer.name.trim().length > 100) {
+    return NextResponse.json({ ok: false, error: "Please enter your full name (2–100 characters)." }, { status: 400 });
+  }
+  if (typeof customer.phone !== "string") {
+    return NextResponse.json({ ok: false, error: "Please enter a valid 10-digit Indian mobile number." }, { status: 400 });
+  }
+  // Accept common Indian formats: 9876543210, +91 9876543210,
+  // 91-9876543210, or 09876543210; store a consistent 10-digit number.
+  let phoneDigits = customer.phone.replace(/\\D/g, "");
+  if (phoneDigits.length === 12 && phoneDigits.startsWith("91")) phoneDigits = phoneDigits.slice(2);
+  if (phoneDigits.length === 11 && phoneDigits.startsWith("0")) phoneDigits = phoneDigits.slice(1);
+  if (!/^[6-9]\\d{9}$/.test(phoneDigits)) {
+    return NextResponse.json({ ok: false, error: "Enter a valid Indian mobile number: 10 digits, optionally with +91." }, { status: 400 });
+  }
+  if (customer.email !== undefined && (typeof customer.email !== "string" || customer.email.length > 254)) {
+    return NextResponse.json({ ok: false, error: "Please check your email address." }, { status: 400 });
+  }
+  if (!["pickup", "delivery"].includes(method)) {
+    return NextResponse.json({ ok: false, error: "Please select Store pickup or Home delivery." }, { status: 400 });
+  }
+  if (!Array.isArray(items) || items.length < 1 || items.length > 50) {
+    return NextResponse.json({ ok: false, error: "Your cart is empty or has too many items. Please refresh your bag." }, { status: 400 });
   }
 
   if (method === "delivery") {
