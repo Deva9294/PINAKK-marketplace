@@ -87,3 +87,30 @@
  .pinakk-admin .pa-heading{flex-direction:column}
  .pinakk-admin .pa-refresh{min-height:38px}
 }
+
+
+/* PINAKK premium admin, cart and checkout interaction states */
+.pa-sidebar{width:245px;box-shadow:8px 0 30px rgba(8,20,45,.08)}
+.pa-sidebar>button{border-radius:11px;min-height:43px;transition:background .18s,color .18s}
+.pa-sidebar>button.active{background:linear-gradient(135deg,#ffbd66,#ff7a00);color:#172033;box-shadow:0 8px 18px rgba(255,122,0,.18)}
+.pa-refresh,.admin-secondary,.admin-logout{border-radius:10px;transition:background .18s,border-color .18s,transform .18s}
+.pa-refresh:hover,.admin-secondary:hover,.admin-logout:hover{border-color:#b8c8ef;background:#f6f8ff}
+.pa-stats article{min-height:108px;transition:transform .18s,box-shadow .18s}
+.pa-stats article:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(15,29,58,.09)}
+.pa-card-title{padding-bottom:5px}
+.pa-table th{letter-spacing:.04em;text-transform:uppercase}
+.pa-table td{vertical-align:middle}
+.pa-table tbody tr:hover{background:#f8faff}
+.pa-product-form label{font-size:11px;line-height:1.5}
+.pa-product-form input,.pa-product-form textarea{font-size:12px;min-height:43px;border-radius:10px}
+.pa-primary{box-shadow:0 7px 16px rgba(255,122,0,.16);transition:filter .18s,transform .18s}
+.pa-primary:hover:not(:disabled){filter:brightness(1.03);transform:translateY(-1px)}
+.admin-login-card{backdrop-filter:blur(18px);background:rgba(255,255,255,.92)}
+.cart-row{border-radius:13px;transition:background .18s}
+.cart-row:hover{background:rgba(255,255,255,.65)}
+.qty button,.remove{border-radius:9px}
+.qty button:hover,.remove:hover{border-color:#b8c8ef;color:#1e40af}
+.summary .checkout{box-shadow:0 9px 20px rgba(30,64,175,.2);transition:transform .18s,box-shadow .18s}
+.summary .checkout:hover{transform:translateY(-1px);box-shadow:0 13px 25px rgba(30,64,175,.25)}
+@media(max-width:760px){.pa-sidebar{width:205px}.pa-product-form{grid-template-columns:1fr}.pa-wide{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){.pa-stats article,.pa-primary,.cart-row,.summary .checkout{transition:none!important}}
