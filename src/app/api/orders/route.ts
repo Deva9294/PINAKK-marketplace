@@ -245,6 +245,7 @@ export async function POST(request: NextRequest) {
         total: Math.max(0, subtotal - discount) + deliveryFee +
           (invoiceSettings.pricesIncludeGst ? 0 : taxTotal),
         paymentMethod: method === "delivery" ? "cash-on-delivery" : "pay-at-store",
+        statusHistory: [{status:"pending",note:"Order placed successfully",actorRole:"system",createdAt:new Date()}],
         customerNote: typeof body.customerNote === "string" ? body.customerNote.slice(0, 500) : ""
       }], { session: transactionSession });
       createdOrder = order;
