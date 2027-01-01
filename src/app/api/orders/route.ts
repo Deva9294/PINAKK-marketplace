@@ -40,10 +40,10 @@ export async function POST(request: NextRequest) {
   }
   // Accept common Indian formats: 9876543210, +91 9876543210,
   // 91-9876543210, or 09876543210; store a consistent 10-digit number.
-  let phoneDigits = customer.phone.replace(/\\D/g, "");
+  let phoneDigits = customer.phone.replace(/\D/g, "");
   if (phoneDigits.length === 12 && phoneDigits.startsWith("91")) phoneDigits = phoneDigits.slice(2);
   if (phoneDigits.length === 11 && phoneDigits.startsWith("0")) phoneDigits = phoneDigits.slice(1);
-  if (!/^[6-9]\\d{9}$/.test(phoneDigits)) {
+  if (!/^[6-9]\d{9}$/.test(phoneDigits)) {
     return NextResponse.json({ ok: false, error: "Enter a valid Indian mobile number: 10 digits, optionally with +91." }, { status: 400 });
   }
   if (customer.email !== undefined && (typeof customer.email !== "string" || customer.email.length > 254)) {
