@@ -9,12 +9,13 @@ import StockMovement from "@/models/StockMovement";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const allowed = ["pending", "confirmed", "processing", "ready", "shipped", "delivered", "cancelled"];
+const allowed = ["pending", "confirmed", "processing", "ready", "accepted", "shipped", "delivered", "cancelled"];
 const transitions: Record<string, string[]> = {
   pending: ["confirmed", "cancelled"],
   confirmed: ["processing", "cancelled"],
   processing: ["ready", "shipped", "cancelled"],
-  ready: ["shipped", "delivered", "cancelled"],
+  ready: ["accepted", "shipped", "delivered", "cancelled"],
+  accepted: ["shipped", "cancelled"],
   shipped: ["delivered"],
   delivered: [],
   cancelled: [],
