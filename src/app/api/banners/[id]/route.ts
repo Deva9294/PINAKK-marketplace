@@ -2,24 +2,24 @@ import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { isAdminRequest } from "@/lib/admin-auth";
 import { connectToDatabase } from "@/lib/mongodb";
-import Banner from "@/models/Banner";
+import Banner, { type BannerDocument } from "@/models/Banner";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function validPatch(value: unknown) {
+function validPatch(value: unknown): value is Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const v = value as Record<string, unknown>;
   const allowed = ["title","subtitle","eyebrow","image","mobileImage","alt","buttonLabel","link","active","displayOrder"];
-  if (Object.keys(v).some(key => !allowed.includes(key))) return false;
+  if (Object.keys(v).length === 0 || Object.keys(v).some(key => !allowed.includes(key))) return false;
   return (v.title === undefined || (typeof v.title === "string" && v.title.length <= 160)) &&
     (v.subtitle === undefined || (typeof v.subtitle === "string" && v.subtitle.length <= 500)) &&
     (v.eyebrow === undefined || (typeof v.eyebrow === "string" && v.eyebrow.length <= 100)) &&
-    (v.image === undefined || (typeof v.image === "string" && /^https?:\/\//i.test(v.image) && v.image.length <= 2000)) &&
-    (v.mobileImage === undefined || (typeof v.mobileImage === "string" && v.mobileImage.length <= 2000 && (!v.mobileImage || /^https?:\/\//i.test(v.mobileImage)))) &&
+    (v.image === undefined || (typeof v.image === "string" && /^https?:\\/\\//i.test(v.image) && v.image.length <= 2000)) &&
+    (v.mobileImage === undefined || (typeof v.mobileImage === "string" && v.mobileImage.length <= 2000 && (!v.mobileImage || /^https?:\\/\\//i.test(v.mobileImage)))) &&
     (v.alt === undefined || (typeof v.alt === "string" && v.alt.length <= 200)) &&
     (v.buttonLabel === undefined || (typeof v.buttonLabel === "string" && v.buttonLabel.length <= 60)) &&
-    (v.link === undefined || (typeof v.link === "string" && v.link.length <= 500 && (v.link.startsWith("/") || /^https?:\/\//i.test(v.link)))) &&
+    (v.link === undefined || (typeof v.link === "string" && v.link.length <= 500 && (v.link.startsWith("/") || /^https?:\\/\\//i.test(v.link)))) &&
     (v.active === undefined || typeof v.active === "boolean") &&
     (v.displayOrder === undefined || (typeof v.displayOrder === "number" && Number.isInteger(v.displayOrder) && v.displayOrder >= 0));
 }
@@ -33,7 +33,8 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
   if (!validPatch(body)) return NextResponse.json({ ok: false, error: "Hero slide fields are invalid" }, { status: 400 });
   try {
     await connectToDatabase();
-    const banner = await Banner.findByIdAndUpdate(id, { $set: body }, { new: true, runValidators: true });
+    const patch = body as Partial<BannerDocument>;
+    const banner = await Banner.findByIdAndUpdate(id, { $set: patch }, { new: true, runValidators: true });
     if (!banner) return NextResponse.json({ ok: false, error: "Hero slide not found" }, { status: 404 });
     return NextResponse.json({ ok: true, banner });
   } catch { return NextResponse.json({ ok: false, error: "Could not update hero slide" }, { status: 500 }); }
