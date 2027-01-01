@@ -360,3 +360,21 @@
   font-size: 12px;
   line-height: 1.35;
 }
+
+.pk-review-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 22px;padding:16px 18px;border:1px solid #e5e7eb;border-radius:14px;background:#fff}
+.pk-review-summary strong{font-size:30px;color:#111827}
+.pk-review-summary span,.pk-review-list article>div span{color:#f59e0b;letter-spacing:2px}
+.pk-review-summary small,.pk-review-list small{color:#64748b}
+.pk-review-list{display:grid;gap:12px;margin:18px 0}
+.pk-review-list article{padding:16px;border:1px solid #e5e7eb;border-radius:14px;background:#fff}
+.pk-review-list article>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pk-review-list article>div small{width:100%}
+.pk-review-list article>strong{display:block;margin-top:10px}
+.pk-review-list article p{margin:7px 0 0;color:#475569;line-height:1.6}
+.pk-review-form{display:grid;gap:12px;max-width:620px;margin:22px 0;padding:18px;border:1px solid #dbe3ef;border-radius:16px;background:#f8fafc}
+.pk-review-form h3{margin:0 0 4px}
+.pk-review-form label{display:grid;gap:6px;font-size:13px;font-weight:600;color:#334155}
+.pk-review-form input,.pk-review-form select,.pk-review-form textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#111827;font:inherit}
+.pk-review-form button{justify-self:start;padding:12px 18px;border:0;border-radius:10px;background:#1e40af;color:#fff;font-weight:700;cursor:pointer}
+.pk-review-form button:disabled{opacity:.55;cursor:not-allowed}
+.pk-review-form [role=status],.pk-review-signin{color:#475569;font-size:13px}
