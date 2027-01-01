@@ -10,12 +10,30 @@ export async function PATCH(request:NextRequest,context:{params:Promise<{id:stri
  const {id}=await context.params;
  if(!mongoose.isValidObjectId(id))return NextResponse.json({ok:false,error:"Invalid order"},{status:400});
  let body:any;try{body=await request.json()}catch{return NextResponse.json({ok:false,error:"Invalid request"},{status:400})}
- if(!["shipped","delivered"].includes(body?.status))return NextResponse.json({ok:false,error:"Invalid delivery status"},{status:400});
+ if(!["accepted","declined","shipped","delivered"].includes(body?.status))return NextResponse.json({ok:false,error:"Invalid delivery status"},{status:400});
  try{
   await connectToDatabase();
+  if(body.status==="accepted"){
+   const accepted=await Order.findOneAndUpdate(
+    {_id:id,fulfillmentMethod:"delivery",status:"ready",deliveryBoyId:null},
+    {$set:{deliveryBoyId:session.id,status:"accepted"}},
+    {new:true,runValidators:true}
+   ).select("status orderNumber").lean();
+   if(!accepted)return NextResponse.json({ok:false,error:"This order is no longer available. Refresh the delivery list."},{status:409});
+   return NextResponse.json({ok:true,status:accepted.status,orderNumber:accepted.orderNumber});
+  }
+  if(body.status==="declined"){
+   const declined=await Order.findOneAndUpdate(
+    {_id:id,deliveryBoyId:session.id,status:"accepted"},
+    {$set:{deliveryBoyId:null,status:"ready"}},
+    {new:true,runValidators:true}
+   ).select("status").lean();
+   if(!declined)return NextResponse.json({ok:false,error:"Only an accepted delivery can be declined."},{status:409});
+   return NextResponse.json({ok:true,status:declined.status});
+  }
   const current=await Order.findOne({_id:id,deliveryBoyId:session.id}).select("status paymentMethod").lean();
   if(!current)return NextResponse.json({ok:false,error:"Delivery not assigned to this account"},{status:404});
-  const allowed:Record<string,string[]>={ready:["shipped"],shipped:["delivered"]};
+  const allowed:Record<string,string[]>={ready:["shipped"],accepted:["shipped"],shipped:["delivered"]};
   if(!allowed[current.status]?.includes(body.status))return NextResponse.json({ok:false,error:"This delivery update is not allowed"},{status:409});
   if(body.status==="delivered"&&current.paymentMethod==="cash-on-delivery"&&body.cashCollected!==true)return NextResponse.json({ok:false,error:"Confirm that the COD cash has been collected before completing delivery."},{status:400});
   const update:any={status:body.status};
