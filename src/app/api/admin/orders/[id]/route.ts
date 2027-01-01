@@ -31,18 +31,17 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
   if (body.paymentStatus === "paid") {
     try {
       await connectToDatabase();
+      const current = await Order.findById(id).select("orderNumber fulfillmentMethod paymentMethod paymentStatus status").lean();
+      if (!current) return NextResponse.json({ ok: false, error: "Order not found" }, { status: 404 });
+      if (current.fulfillmentMethod !== "pickup") return NextResponse.json({ ok: false, error: "Only store pickup cash payments can be marked paid by admin here." }, { status: 409 });
+      if (current.paymentStatus === "paid") return NextResponse.json({ ok: true, alreadyPaid: true, paymentStatus: "paid" });
+      if (current.status === "cancelled") return NextResponse.json({ ok: false, error: "Cancelled orders cannot be marked paid." }, { status: 409 });
       const paid = await Order.findOneAndUpdate(
-        { _id: id, fulfillmentMethod: "pickup", paymentMethod: "cash-on-delivery", paymentStatus: "unpaid", status: { $nin: ["cancelled"] } },
-        { $set: { paymentStatus: "paid" }, $push: { statusHistory: { $each: [{ status: "ready", note: "Cash received and payment marked done by store admin", actorRole: "admin", actorId: "admin", createdAt: new Date() }] } } },
+        { _id: id, fulfillmentMethod: "pickup", paymentMethod: { $in: ["cash-on-delivery", "pay-at-store"] }, paymentStatus: "unpaid", status: current.status },
+        { $set: { paymentStatus: "paid" }, $push: { statusHistory: { status: current.status, note: "Cash received and payment marked done by store admin", actorRole: "admin", actorId: "admin", createdAt: new Date() } } },
         { new: true, runValidators: true }
       ).select("orderNumber paymentStatus fulfillmentMethod").lean();
-      if (!paid) {
-        const existing = await Order.findById(id).select("fulfillmentMethod paymentStatus status").lean();
-        if (!existing) return NextResponse.json({ ok: false, error: "Order not found" }, { status: 404 });
-        if (existing.fulfillmentMethod !== "pickup") return NextResponse.json({ ok: false, error: "Only store pickup cash payments can be marked paid by admin here." }, { status: 409 });
-        if (existing.paymentStatus === "paid") return NextResponse.json({ ok: true, alreadyPaid: true, paymentStatus: "paid" });
-        return NextResponse.json({ ok: false, error: "This pickup order cannot be marked paid in its current state." }, { status: 409 });
-      }
+      if (!paid) return NextResponse.json({ ok: false, error: "Order changed while recording payment. Refresh and try again." }, { status: 409 });
       return NextResponse.json({ ok: true, order: paid });
     } catch (error) {
       console.error("PATCH /api/admin/orders payment update failed:", error);
