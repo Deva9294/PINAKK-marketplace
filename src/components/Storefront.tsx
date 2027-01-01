@@ -296,8 +296,9 @@ export default function Storefront() {
                 <small className="pk-product-category">{p.category}</small>
                 {p.tags?.includes("indicative-price") && <small className="pk-stock">Indicative price · confirm before ordering</small>}
                 <Link href={"/product/" + p.id} className="pk-product-name">{p.name}</Link>
+                {p.description && <p className="pk-product-description">{p.description}</p>}
                 <div className="pk-price-row"><b>₹{p.price.toLocaleString("en-IN")}</b>{p.oldPrice && p.oldPrice > p.price && <del>₹{p.oldPrice.toLocaleString("en-IN")}</del>}{p.oldPrice && p.oldPrice > p.price && <em>{Math.round((1 - p.price / p.oldPrice) * 100)}% off</em>}</div>
-                <small className={p.stock > 0 ? "pk-stock" : "pk-out-stock"}>{p.stock > 0 ? "Available to order" : "Currently unavailable"}</small>
+                <small className={p.stock > 0 ? "pk-stock" : "pk-out-stock"}>{p.stock > 0 ? "In stock · " + p.stock + " available" : "Currently unavailable"}</small>
                 <button className="pk-add-button" disabled={p.stock === 0} onClick={() => add(p)}><Plus size={15} /> Add to bag</button>
                 <Link href={"/product/" + p.id} className="pk-product-detail-link">View full details <ArrowUpRight size={14} /></Link>
               </div>
