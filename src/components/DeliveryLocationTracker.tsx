@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { MapPin, Radio, Square } from "lucide-react";\nimport LiveCourierMap from "@/components/LiveCourierMap";
+import { MapPin, Radio, Square } from "lucide-react";
+import LiveCourierMap from "@/components/LiveCourierMap";
 
 export default function DeliveryLocationTracker({ orderId, destination, destinationLabel }: { orderId: string; destination?: {lat:number;lng:number}|null; destinationLabel?: string }) {
-  const [sharing, setSharing] = useState(false);\n  const [position,setPosition]=useState<{lat:number;lng:number;accuracy:number;updatedAt:string}|null>(null);
+  const [sharing, setSharing] = useState(false);
+  const [position,setPosition]=useState<{lat:number;lng:number;accuracy:number;updatedAt:string}|null>(null);
   const [message, setMessage] = useState("Location sharing is off");
   const [error, setError] = useState("");
   const watchId = useRef<number | null>(null);
