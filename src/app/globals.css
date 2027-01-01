@@ -378,3 +378,41 @@
 .pk-review-form button{justify-self:start;padding:12px 18px;border:0;border-radius:10px;background:#1e40af;color:#fff;font-weight:700;cursor:pointer}
 .pk-review-form button:disabled{opacity:.55;cursor:not-allowed}
 .pk-review-form [role=status],.pk-review-signin{color:#475569;font-size:13px}
+
+
+/* PINAKK DESIGN SYSTEM v1 — 4px base / 8pt rhythm / modular type / layered glass */
+:root{
+ --pk-unit:4px;--pk-space-1:4px;--pk-space-2:8px;--pk-space-3:12px;--pk-space-4:16px;--pk-space-5:20px;--pk-space-6:24px;--pk-space-8:32px;--pk-space-10:40px;--pk-space-12:48px;--pk-space-16:64px;
+ --pk-type-xs:12px;--pk-type-sm:14px;--pk-type-base:16px;--pk-type-lg:20px;--pk-type-xl:24px;--pk-type-2xl:32px;--pk-type-3xl:40px;
+ --pk-brand:#1e40af;--pk-accent:#ff7a00;--pk-ink:#111827;--pk-muted:#64748b;--pk-border:rgba(148,163,184,.22);
+ --pk-glass:rgba(255,255,255,.78);--pk-glass-strong:rgba(255,255,255,.9);--pk-glass-shadow:0 12px 32px rgba(15,23,42,.07),0 2px 8px rgba(15,23,42,.035);
+ --pk-radius-sm:12px;--pk-radius-md:16px;--pk-radius-lg:22px;
+}
+html{scroll-behavior:smooth}body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--pk-ink);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+:where(button,a,input,select,textarea){-webkit-tap-highlight-color:transparent} :where(button,a):focus-visible,:where(input,select,textarea):focus-visible{outline:3px solid rgba(30,64,175,.2);outline-offset:2px}
+/* Storefront surfaces: glass is used as a depth cue, never at the cost of legibility. */
+.pinakk-store{background:radial-gradient(ellipse at 12% 0%,rgba(30,64,175,.045),transparent 38%),#f7f9fc;color:var(--pk-ink)}
+.pk-header{background:rgba(248,250,252,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.pk-navigation{background:rgba(255,255,255,.84);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.pk-search,.pk-bag-link,.pk-promise-row,.pk-category-card,.pk-product-card,.pk-result-count{box-shadow:var(--pk-glass-shadow);border-color:var(--pk-border)}
+.pk-promise-row,.pk-category-card,.pk-product-card{background:var(--pk-glass-strong)}
+.pk-category-card,.pk-product-card{border-radius:var(--pk-radius-md)}
+.pk-product-card:hover,.pk-category-card:hover{transform:translateY(-3px);box-shadow:0 18px 36px rgba(15,23,42,.1)}
+.pk-section{padding-top:var(--pk-space-8);padding-bottom:var(--pk-space-8)}
+.pk-section-heading h2{font-size:clamp(var(--pk-type-xl),2.5vw,var(--pk-type-2xl));line-height:1.15;letter-spacing:-.035em}
+.pk-product-name{font-size:var(--pk-type-xs);line-height:1.45}.pk-price-row>b{font-size:var(--pk-type-lg);letter-spacing:-.025em}
+.pk-hero-copy h1{font-size:clamp(32px,4.2vw,52px);line-height:1.04;letter-spacing:-.045em}
+/* Common page surfaces and checkout/product content. */
+.pinakk-account-card,.pinakk-checkout-grid,.pinakk-account-orders,.pinakk-account-summary article,.pinakk-account-body>section,.pk-review-summary,.pk-review-list article,.pk-review-form{
+ border:1px solid var(--pk-border);border-radius:var(--pk-radius-md);background:var(--pk-glass-strong);box-shadow:var(--pk-glass-shadow)
+}
+.pinakk-account-card{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.pinakk-checkout-grid{padding:var(--pk-space-6);gap:var(--pk-space-6)}
+.pinakk-account-header{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 8px 28px rgba(15,23,42,.12)}
+.pk-review-summary,.pk-review-list article,.pk-review-form{border-radius:var(--pk-radius-md)}
+/* Shared controls: consistent 4px geometry and readable touch targets. */
+.pinakk-account :where(input,select,textarea),.pinakk-admin :where(input,select,textarea),.pinakk-checkout-grid :where(input,select,textarea){min-height:44px;border-radius:10px;border-color:#d8e0ed;font:inherit;font-size:var(--pk-type-sm)}
+.pinakk-account :where(button),.pinakk-admin :where(button),.pinakk-checkout-grid :where(button){border-radius:10px;transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease}
+.pinakk-account :where(button:not(:disabled)):active,.pinakk-admin :where(button:not(:disabled)):active,.pinakk-checkout-grid :where(button:not(:disabled)):active{transform:translateY(1px)}
+@media(max-width:700px){.pk-section{padding:var(--pk-space-6) 16px}.pk-promise-row{border-radius:14px}.pinakk-checkout-grid{padding:var(--pk-space-4);gap:var(--pk-space-4)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}:where(*,*::before,*::after){animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
