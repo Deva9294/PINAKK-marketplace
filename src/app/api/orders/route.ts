@@ -100,7 +100,7 @@ export async function POST(request: NextRequest) {
       }
 
       const savedCustomer = account
-        ? { name: account.name, phone: account.phone, ...(account.email ? { email: account.email } : {}) }
+        ? { name: account.name, phone: account.phone, email: account.email || customer.email.trim().toLowerCase() }
         : {
             name: customer.name.trim(),
             phone: phoneDigits,
