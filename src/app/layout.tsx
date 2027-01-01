@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "../styles/pinakk-premium.css";
 import "leaflet/dist/leaflet.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://pinakk-marketplace.onrender.com";
 const siteName = "PINAKK";
 
 export const viewport: Viewport = {
-  themeColor: "#1E40AF",
+  themeColor: "#1E1B4B",
   colorScheme: "light",
 };
 
