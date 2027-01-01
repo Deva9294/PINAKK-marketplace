@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
       message: "Product records and linked reviews were permanently deleted. Existing order snapshots and stock movement audit history were preserved."
     });
   } catch (error) {
-    console.error("POST /api/admin/products/archive-all failed:", error);
-    return NextResponse.json({ ok: false, error: "Could not archive products" }, { status: 500 });
+    console.error("POST /api/admin/products/delete-all failed:", error);
+    return NextResponse.json({ ok: false, error: "Could not delete products" }, { status: 500 });
   }
 }
