@@ -215,7 +215,8 @@ export async function POST(request: NextRequest) {
           line2: typeof body.address.line2 === "string" ? body.address.line2.trim() : "",
           city: body.address.city.trim(),
           state: body.address.state.trim(),
-          postalCode: body.address.postalCode
+          postalCode: body.address.postalCode,
+          ...(Number.isFinite(body.address.lat) && Number.isFinite(body.address.lng) && body.address.lat >= -90 && body.address.lat <= 90 && body.address.lng >= -180 && body.address.lng <= 180 ? { lat: body.address.lat, lng: body.address.lng } : {})
         } } : {}),
         items: orderItems,
         subtotal,
