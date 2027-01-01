@@ -15,7 +15,7 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "en-IN",
     dir: "ltr",
     categories: ["shopping", "education", "lifestyle"],
-    icons: [{ src: "/pinakk-logo.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
+    icons: [{ src: "/pinakk-logo.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }, { src: "/pinakk-logo.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" }],
     shortcuts: [
       { name: "Browse products", short_name: "Products", url: "/products", icons: [{ src: "/pinakk-logo.svg", sizes: "any", type: "image/svg+xml" }] },
       { name: "My orders", short_name: "Orders", url: "/customer#orders", icons: [{ src: "/pinakk-logo.svg", sizes: "any", type: "image/svg+xml" }] },
