@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
         : "Courier tracking appears after the delivery partner starts the delivery and shares GPS.";
     return NextResponse.json({
       ok: true,
-      order: { orderNumber: order.orderNumber, status: order.status, fulfillmentMethod: order.fulfillmentMethod },
+      order: { orderNumber: order.orderNumber, status: order.status, fulfillmentMethod: order.fulfillmentMethod, address: order.address },
       location,
       message
     });
