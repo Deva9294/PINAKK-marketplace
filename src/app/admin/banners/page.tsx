@@ -10,7 +10,7 @@ const blank:Form={title:"",subtitle:"",eyebrow:"FEATURED AT PINAKK",image:"",mob
 export default function AdminBannersPage(){
  const [authenticated,setAuthenticated]=useState(false),[checking,setChecking]=useState(true);
  const [banners,setBanners]=useState<Banner[]>([]),[form,setForm]=useState<Form>(blank),[editing,setEditing]=useState("");
- const [busy,setBusy]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState("");
+ const [busy,setBusy]=useState(false),[uploading,setUploading]=useState<"desktop"|"mobile"|null>(null),[error,setError]=useState(""),[message,setMessage]=useState("");
  async function load(){const r=await fetch("/api/banners?all=1",{cache:"no-store"});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"Could not load hero slides");setBanners(d.banners||[])}
  useEffect(()=>{fetch("/api/admin/session",{cache:"no-store"}).then(r=>r.json()).then(async d=>{if(d.authenticated){setAuthenticated(true);await load()}}).catch(()=>setError("Could not verify admin session")).finally(()=>setChecking(false))},[]);
  function edit(b:Banner){setEditing(b._id);setForm({title:b.title||"",subtitle:b.subtitle||"",eyebrow:b.eyebrow||"",image:b.image,mobileImage:b.mobileImage||"",alt:b.alt||"",buttonLabel:b.buttonLabel||"",link:b.link||"/products",active:b.active,displayOrder:String(b.displayOrder??0)});setError("");setMessage("")}
