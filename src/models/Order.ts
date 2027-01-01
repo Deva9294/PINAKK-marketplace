@@ -40,6 +40,13 @@ const OrderSchema = new Schema({
   total: { type: Number, required: true, min: 0 },
   deliveryBoyId: { type: Schema.Types.ObjectId, ref: "User", default: null, index: true },
   status: { type: String, enum: ["pending", "confirmed", "processing", "ready", "accepted", "shipped", "delivered", "cancelled"], default: "pending", index: true },
+  statusHistory: [{
+    status: { type: String, enum: ["pending", "confirmed", "processing", "ready", "accepted", "shipped", "delivered", "cancelled"], required: true },
+    note: { type: String, trim: true, maxlength: 240, default: "" },
+    actorRole: { type: String, enum: ["system", "admin", "customer", "delivery"], default: "system" },
+    actorId: { type: String, default: "" },
+    createdAt: { type: Date, default: Date.now }
+  }],
   paymentStatus: { type: String, enum: ["unpaid", "paid", "refunded"], default: "unpaid" },
   paymentMethod: { type: String, enum: ["pay-at-store", "cash-on-delivery", "razorpay"], default: "pay-at-store" },
   customerNote: { type: String, trim: true, maxlength: 500 },
