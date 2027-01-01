@@ -71,6 +71,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
       }
 
       order.status = body.status;
+      order.statusHistory.push({status:body.status,note:"Order status updated by store admin",actorRole:"admin",actorId:"admin",createdAt:new Date()});
       await order.save({ session });
       result = { id: order.id, orderNumber: order.orderNumber, status: order.status, updatedAt: order.updatedAt };
     });
