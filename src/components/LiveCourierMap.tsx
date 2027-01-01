@@ -6,7 +6,7 @@ type Point={lat:number;lng:number};
 type Props={lat:number;lng:number;updatedAt?:string;accuracy?:number;destination?:Point|null;destinationLabel?:string};
 export default function LiveCourierMap({lat,lng,updatedAt,accuracy,destination,destinationLabel="Delivery address"}:Props){
  const host=useRef<HTMLDivElement|null>(null),mapRef=useRef<LeafletMap|null>(null),courierRef=useRef<Marker|null>(null),destinationRef=useRef<Marker|null>(null),routeRef=useRef<Polyline|null>(null),animationRef=useRef<number|null>(null),routeKey=useRef("");
- const [routeState,setRouteState]=useState<"loading"|"ready"|"fallback"|"none">("none");
+ const [routeState,setRouteState]=useState<"loading"|"ready"|"fallback"|"none">("none");const [routeMetrics,setRouteMetrics]=useState<{distance:number;duration:number}|null>(null);
  useEffect(()=>{
   let disposed=false;
   (async()=>{
@@ -37,7 +37,7 @@ export default function LiveCourierMap({lat,lng,updatedAt,accuracy,destination,d
       const response=await fetch(url);const data=await response.json();
       if(!response.ok||data.code!=="Ok"||!data.routes?.[0]?.geometry?.coordinates)throw new Error("Route unavailable");
       if(disposed)return;
-      const points=data.routes[0].geometry.coordinates.map((p:number[])=>[p[1],p[0]] as [number,number]);
+      const points=data.routes[0].geometry.coordinates.map((p:number[])=>[p[1],p[0]] as [number,number]);setRouteMetrics({distance:Number(data.routes[0].distance)||0,duration:Number(data.routes[0].duration)||0});
       if(routeRef.current)routeRef.current.setLatLngs(points);else routeRef.current=L.polyline(points,{color:"#1e40af",weight:5,opacity:.82,lineCap:"round",lineJoin:"round"}).addTo(map);
       map.fitBounds(L.latLngBounds(points),{padding:[38,38],maxZoom:16});setRouteState("ready");
      }catch{
@@ -49,10 +49,10 @@ export default function LiveCourierMap({lat,lng,updatedAt,accuracy,destination,d
     }else{
      courierRef.current?.setLatLng([lat,lng]);
     }
-   }else{setRouteState("none");map.setView([lat,lng],Math.max(map.getZoom(),15))}
+   }else{setRouteState("none");setRouteMetrics(null);map.setView([lat,lng],Math.max(map.getZoom(),15))}
   })();
   return()=>{disposed=true};
  },[lat,lng,destination?.lat,destination?.lng,destinationLabel]);
  useEffect(()=>()=>{if(animationRef.current!==null)cancelAnimationFrame(animationRef.current);mapRef.current?.remove();mapRef.current=null;courierRef.current=null;destinationRef.current=null;routeRef.current=null},[]);
- return <div className="pinakk-live-map-wrap"><div ref={host} className="pinakk-live-map" aria-label="Live PINAKK courier route map"/><div className="pinakk-map-caption"><span><i/> Courier's live position {destination?"· Destination marked":""}</span><small>{updatedAt?"Updated "+new Date(updatedAt).toLocaleTimeString("en-IN"):"Waiting for location"}{accuracy?" · GPS ±"+Math.round(accuracy)+" m":""}{destination?(routeState==="loading"?" · Calculating route":routeState==="ready"?" · Road route":routeState==="fallback"?" · Direct route preview":""):""}</small></div></div>;
+ return <div className="pinakk-live-map-wrap"><div ref={host} className="pinakk-live-map" aria-label="Live PINAKK courier route map"/><div className="pinakk-map-caption"><span><i/> Courier's live position {destination?"· Destination marked":""}</span><small>{updatedAt?"Updated "+new Date(updatedAt).toLocaleTimeString("en-IN"):"Waiting for location"}{accuracy?" · GPS ±"+Math.round(accuracy)+" m":""}{destination?(routeState==="loading"?" · Calculating route":routeState==="ready"&&routeMetrics?" · "+(routeMetrics.distance/1000).toFixed(1)+" km · "+(routeMetrics.duration<3600?Math.max(1,Math.round(routeMetrics.duration/60))+" min":Math.floor(routeMetrics.duration/3600)+" hr "+Math.round(routeMetrics.duration%3600/60)+" min")+" ETA":routeState==="fallback"?" · Direct route preview":""):""}</small></div></div>;
 }
