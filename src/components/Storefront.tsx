@@ -179,6 +179,7 @@ export default function Storefront() {
   const categoryShowcases = categoryRecords
     .map(item => ({
       ...item,
+      productCount: catalogue.filter(p => p.category === item.name || (!!p.slug && p.slug.startsWith(item.slug + "-"))).length,
       products: catalogue.filter(p => p.category === item.name || (!!p.slug && p.slug.startsWith(item.slug + "-"))).slice(0, 4)
     }))
     .filter(item => item.products.length > 0);
@@ -329,7 +330,7 @@ export default function Storefront() {
                 <div>
                   <span className="pk-kicker">SHOP BY CATEGORY</span>
                   <h2>{item.name}</h2>
-                  <p>{item.description || "Explore useful picks from this collection."} · {item.products.length} featured {item.products.length === 1 ? "product" : "products"}</p>
+                  <p>{item.description || "Explore useful picks from this collection."} · {item.productCount} {item.productCount === 1 ? "product" : "products"} · showing {item.products.length}</p>
                 </div>
                 <button type="button" onClick={() => chooseCategory(item.name)}>View category <ArrowUpRight size={16} /></button>
               </div>
