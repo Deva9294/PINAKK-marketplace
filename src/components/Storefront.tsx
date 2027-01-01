@@ -267,24 +267,24 @@ export default function Storefront() {
           {categoryTiles.map((item, i) => {
             const Icon = item.icon;
             return <button className={"pk-category-card pk-cat-" + (i % 4)} key={item.title} onClick={() => chooseCategory(item.filter)}>
-              <span className="pk-category-photo"><Image src={item.image} alt="" fill unoptimized sizes="(max-width: 700px) 42vw, 22vw" /><i><Icon size={16} /></i></span>
+              <span className="pk-category-photo"><Image src={item.image || "/pinakk-logo.svg"} alt="" fill unoptimized sizes="(max-width: 700px) 42vw, 22vw" style={{ objectFit: "cover" }} /><i><Icon size={16} /></i></span>
               <span className="pk-category-info"><b>{item.title}</b><small>{item.productCount ? item.productCount + " products available" : "Explore collection"}</small></span><ArrowUpRight className="pk-category-arrow" size={18} />
             </button>;
           })}
         </div>
         {activeCategory && (
           <div className="pk-subcategory-panel">
-            <div className="pk-subcategory-heading"><b>Browse {activeCategory.name}</b><span>{activeCategory.subcategories.length} subcategories</span></div>
+            <div className="pk-subcategory-heading"><b>Browse {activeCategory.name}</b><span>{(activeCategory.subcategories || []).length} subcategories</span></div>
             <div className="pk-subcategory-list">
-              {activeCategory.subcategories.map(item => (
+              {(activeCategory.subcategories || []).map(item => (
                 <button key={item} onClick={() => { setQuery(item); document.getElementById("pk-products")?.scrollIntoView({ behavior: "smooth" }); }}>
-                  <span><Image src={activeCategory.image} alt={activeCategory.name + " illustrative category"} fill unoptimized sizes="64px" /></span>
+                  <span><Image src={activeCategory.image || "/pinakk-logo.svg"} alt={activeCategory.name + " illustrative category"} fill unoptimized sizes="64px" style={{ objectFit: "cover" }} /></span>
                   <b>{item}</b><ArrowUpRight size={14} />
                 </button>
               ))}
             </div>
             {!!activeCategory.items?.length && <div className="pk-category-item-list"><b>Item list</b><div>{activeCategory.items.map(item => <button key={item} onClick={() => { setQuery(item); document.getElementById("pk-products")?.scrollIntoView({ behavior: "smooth" }); }}>{item}</button>)}</div></div>}
-            <div className="pk-category-filters"><b>Popular filters</b>{activeCategory.filters.map(item => <span key={item}>{item}</span>)}</div>
+            <div className="pk-category-filters"><b>Popular filters</b>{(activeCategory.filters || []).map(item => <span key={item}>{item}</span>)}</div>
           </div>
         )}
       </section>
