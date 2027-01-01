@@ -4,8 +4,9 @@ import type { Map as LeafletMap, Marker, Polyline } from "leaflet";
 
 type Point={lat:number;lng:number};
 type Props={lat:number;lng:number;updatedAt?:string;accuracy?:number;destination?:Point|null;destinationLabel?:string};
+function distanceMeters(a:Point,b:Point){const rad=Math.PI/180,dLat=(b.lat-a.lat)*rad,dLng=(b.lng-a.lng)*rad;const h=Math.sin(dLat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLng/2)**2;return 6371000*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));}
 export default function LiveCourierMap({lat,lng,updatedAt,accuracy,destination,destinationLabel="Delivery address"}:Props){
- const host=useRef<HTMLDivElement|null>(null),mapRef=useRef<LeafletMap|null>(null),courierRef=useRef<Marker|null>(null),destinationRef=useRef<Marker|null>(null),routeRef=useRef<Polyline|null>(null),animationRef=useRef<number|null>(null),routeKey=useRef("");
+ const host=useRef<HTMLDivElement|null>(null),mapRef=useRef<LeafletMap|null>(null),courierRef=useRef<Marker|null>(null),destinationRef=useRef<Marker|null>(null),routeRef=useRef<Polyline|null>(null),animationRef=useRef<number|null>(null),routeKey=useRef(""),routeOrigin=useRef<Point|null>(null),routeFetchedAt=useRef(0);
  const [routeState,setRouteState]=useState<"loading"|"ready"|"fallback"|"none">("none");const [routeMetrics,setRouteMetrics]=useState<{distance:number;duration:number}|null>(null);
  useEffect(()=>{
   let disposed=false;
@@ -29,9 +30,11 @@ export default function LiveCourierMap({lat,lng,updatedAt,accuracy,destination,d
    if(destination&&Number.isFinite(destination.lat)&&Number.isFinite(destination.lng)){
     if(!destinationRef.current){const icon=L.divIcon({className:"pk-destination-marker",html:'<span>⌖</span>',iconSize:[34,42],iconAnchor:[17,38]});destinationRef.current=L.marker([destination.lat,destination.lng],{icon}).addTo(map).bindPopup(destinationLabel)}
     else destinationRef.current.setLatLng([destination.lat,destination.lng]);
-    const key=[lat.toFixed(5),lng.toFixed(5),destination.lat.toFixed(5),destination.lng.toFixed(5)].join(",");
-    if(routeKey.current!==key){
-     routeKey.current=key;setRouteState("loading");
+    const key=[destination.lat.toFixed(5),destination.lng.toFixed(5)].join(",");
+    const movedMeters=routeOrigin.current?distanceMeters(routeOrigin.current,{lat,lng}):Infinity;
+    const shouldRefreshRoute=routeKey.current!==key||movedMeters>=120||Date.now()-routeFetchedAt.current>=45000;
+    if(shouldRefreshRoute){
+     routeKey.current=key;routeOrigin.current={lat,lng};routeFetchedAt.current=Date.now();setRouteState("loading");
      try{
       const url=`https://router.project-osrm.org/route/v1/driving/${lng},${lat};${destination.lng},${destination.lat}?overview=full&geometries=geojson`;
       const response=await fetch(url);const data=await response.json();
