@@ -25,7 +25,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
 
   try {
     await connectToDatabase();
-    const user = await User.findById(session.id).select("phone").lean();
+    const user = await User.findById(session.id).select("phone").lean() as { phone?: string } | null;
     if (!user) return NextResponse.json({ ok: false, error: "Account not found" }, { status: 404 });
 
     const order = await Order.findOne({
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
       fulfillmentMethod: "delivery",
       $or: [
         { customerUserId: session.id },
-        { customerUserId: null, "customer.phone": { $in: phoneLookupValues(user.phone) } }
+        { customerUserId: null, "customer.phone": { $in: phoneLookupValues(user.phone || "") } }
       ]
     }).select("_id status deliveryOtpIssuedAt").lean();
 
