@@ -4,11 +4,12 @@ import {connectToDatabase} from "@/lib/mongodb";
 import {isAdminRequest} from "@/lib/admin-auth";
 import DeliveryApplication from "@/models/DeliveryApplication";
 import User from "@/models/User";
+import {phoneLookupValues} from "@/lib/user-auth";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 export async function GET(request:NextRequest){
  if(!(await isAdminRequest(request)))return NextResponse.json({ok:false,error:"Unauthorized"},{status:401});
- try{await connectToDatabase();const applications=await DeliveryApplication.find({}).select("+passwordHash").sort({createdAt:-1}).limit(200).lean();return NextResponse.json({ok:true,applications:applications.map((a:any)=>({...a,passwordHash:undefined}))})}
+ try{await connectToDatabase();const applications=await DeliveryApplication.find({}).sort({createdAt:-1}).limit(200).lean();return NextResponse.json({ok:true,applications:applications.map((a:any)=>({...a,passwordHash:undefined}))})}
  catch(error){console.error("Admin delivery applications lookup failed:",error);return NextResponse.json({ok:false,error:"Could not load delivery applications"},{status:503})}
 }
 export async function PATCH(request:NextRequest){
@@ -22,7 +23,7 @@ export async function PATCH(request:NextRequest){
   if(!application)return NextResponse.json({ok:false,error:"Application not found"},{status:404});
   if(application.status!=="pending")return NextResponse.json({ok:false,error:"This application has already been reviewed"},{status:409});
   if(status==="approved"){
-   const duplicate=await User.findOne({phone:application.phone}).select("_id").lean();
+   const duplicate=await User.findOne({phone:{$in:phoneLookupValues(application.phone)}}).select("_id").lean();
    if(duplicate)return NextResponse.json({ok:false,error:"A user account already exists for this mobile number. Resolve the duplicate before approval."},{status:409});
    await User.create({name:application.name,phone:application.phone,...(application.email?{email:application.email}:{}),passwordHash:application.passwordHash,role:"delivery",active:true,deliveryProfile:{city:application.city,vehicleType:application.vehicleType,vehicleNumber:application.vehicleNumber,emergencyContact:application.emergencyContact,verifiedAt:new Date()}});
   }
