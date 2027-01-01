@@ -37,3 +37,8 @@
 .pinakk-admin .pa-table th{font-size:11px;padding:14px 12px}.pinakk-admin .pa-table td{font-size:12px;padding:14px 12px}
 .pinakk-admin .pa-table td b{font-size:13px}.pinakk-admin .pa-error,.pinakk-admin .pa-success{border-radius:10px;padding:12px 14px}
 @media(max-width:600px){.pinakk-admin .pa-content{padding:16px 12px}.pinakk-admin .pa-stats{gap:8px}.pinakk-admin .pa-stats article{padding:12px;border-radius:12px}}
+
+
+/* Cart route — PINAKK 8pt spacing and premium commerce surfaces */
+.cart-page{font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#111827;background:#f6f8fc}.cart-page .cart-row{transition:background .18s ease}.cart-page .cart-row:hover{background:rgba(239,244,255,.55)}.cart-page .qty button{display:grid;place-items:center;border:0;cursor:pointer}.cart-page .qty button:focus-visible,.cart-page .remove:focus-visible{outline:3px solid rgba(30,64,175,.2);outline-offset:2px}.cart-page .primary-btn.checkout{width:100%;text-decoration:none}.cart-page .summary hr{border:0;border-top:1px solid #e8edf4}.cart-page .pa-error{border-radius:10px;padding:10px 12px}
+@media(max-width:760px){.cart-page .cart-layout{grid-template-columns:1fr}.cart-page .summary{position:static}.cart-page .cart-row{grid-template-columns:68px minmax(0,1fr) 34px;gap:10px}.cart-page .cart-thumb{width:68px;height:68px}.cart-page .cart-row .qty{grid-column:2;justify-self:start}.cart-page .cart-row .remove{grid-column:3;grid-row:1}}
