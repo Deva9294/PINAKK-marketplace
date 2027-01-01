@@ -27,7 +27,29 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
   if (!mongoose.isValidObjectId(id)) return NextResponse.json({ ok: false, error: "Invalid order ID" }, { status: 400 });
   let body: any;
   try { body = await request.json(); } catch { return NextResponse.json({ ok: false, error: "Invalid JSON body" }, { status: 400 }); }
-  if (!body || !allowed.includes(body.status)) return NextResponse.json({ ok: false, error: "Invalid order status" }, { status: 400 });
+  if (!body || typeof body !== "object") return NextResponse.json({ ok: false, error: "Invalid request" }, { status: 400 });
+  if (body.paymentStatus === "paid") {
+    try {
+      await connectToDatabase();
+      const paid = await Order.findOneAndUpdate(
+        { _id: id, fulfillmentMethod: "pickup", paymentMethod: "cash-on-delivery", paymentStatus: "unpaid", status: { $nin: ["cancelled"] } },
+        { $set: { paymentStatus: "paid" }, $push: { statusHistory: { $each: [{ status: "ready", note: "Cash received and payment marked done by store admin", actorRole: "admin", actorId: "admin", createdAt: new Date() }] } } },
+        { new: true, runValidators: true }
+      ).select("orderNumber paymentStatus fulfillmentMethod").lean();
+      if (!paid) {
+        const existing = await Order.findById(id).select("fulfillmentMethod paymentStatus status").lean();
+        if (!existing) return NextResponse.json({ ok: false, error: "Order not found" }, { status: 404 });
+        if (existing.fulfillmentMethod !== "pickup") return NextResponse.json({ ok: false, error: "Only store pickup cash payments can be marked paid by admin here." }, { status: 409 });
+        if (existing.paymentStatus === "paid") return NextResponse.json({ ok: true, alreadyPaid: true, paymentStatus: "paid" });
+        return NextResponse.json({ ok: false, error: "This pickup order cannot be marked paid in its current state." }, { status: 409 });
+      }
+      return NextResponse.json({ ok: true, order: paid });
+    } catch (error) {
+      console.error("PATCH /api/admin/orders payment update failed:", error);
+      return NextResponse.json({ ok: false, error: "Could not update pickup payment status" }, { status: 503 });
+    }
+  }
+  if (!allowed.includes(body.status)) return NextResponse.json({ ok: false, error: "Invalid order status" }, { status: 400 });
 
   let dbSession: mongoose.ClientSession | null = null;
   let result: any = null;
