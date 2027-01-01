@@ -25,10 +25,10 @@ export async function POST(request: NextRequest) {
     !/^(?:\+91)?[6-9]\d{9}$/.test(phone) ||
     password.length < 8 ||
     password.length > 128 ||
-    (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))
+    (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
   ) {
     return NextResponse.json(
-      { ok: false, error: "Enter your name, valid Indian mobile number and password (8–128 characters)." },
+      { ok: false, error: "Enter your name, valid Indian mobile number, email address and password (8–128 characters)." },
       { status: 400 }
     );
   }
