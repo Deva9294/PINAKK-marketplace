@@ -83,8 +83,10 @@ export default function Storefront() {
 
   useEffect(() => {
     try {
-      setCart(JSON.parse(localStorage.getItem("pinakk-cart") || "[]"));
-      setWishlist(JSON.parse(localStorage.getItem("pinakk-wishlist") || "[]"));
+      const savedCart = JSON.parse(localStorage.getItem("pinakk-cart") || "[]");
+      const savedWishlist = JSON.parse(localStorage.getItem("pinakk-wishlist") || "[]");
+      setCart(Array.isArray(savedCart) ? savedCart.filter((item: any) => item && typeof item.id === "string" && Number.isInteger(item.qty) && item.qty > 0) : []);
+      setWishlist(Array.isArray(savedWishlist) ? savedWishlist.filter((id: unknown) => typeof id === "string") : []);
     } catch {}
     fetch("/api/banners", { cache: "no-store" })
       .then(r => r.ok ? r.json() : Promise.reject())
@@ -147,9 +149,21 @@ export default function Storefront() {
   );
 
   function add(p: Product) {
+    const limit = Math.min(20, Math.max(0, Math.floor(p.stock || 0)));
+    const existing = cart.find(item => item.id === p.id);
+    if (limit < 1) {
+      setNotice("This product is currently out of stock");
+      setTimeout(() => setNotice(""), 2200);
+      return;
+    }
+    if ((existing?.qty || 0) >= limit) {
+      setNotice("Only " + limit + " available in stock");
+      setTimeout(() => setNotice(""), 2200);
+      return;
+    }
     setCart(old => {
       const found = old.find(x => x.id === p.id);
-      return found ? old.map(x => x.id === p.id ? { ...x, qty: x.qty + 1 } : x) : [...old, { id: p.id, qty: 1 }];
+      return found ? old.map(x => x.id === p.id ? { ...x, qty: Math.min(limit, x.qty + 1) } : x) : [...old, { id: p.id, qty: 1 }];
     });
     setNotice(p.name + " added to your bag");
     setTimeout(() => setNotice(""), 2200);
