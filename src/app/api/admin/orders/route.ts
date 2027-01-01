@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { FilterQuery } from "mongoose";
 import { isAdminRequest } from "@/lib/admin-auth";
 import { connectToDatabase } from "@/lib/mongodb";
 import Order, { type OrderDocument } from "@/models/Order";
@@ -14,7 +13,7 @@ export async function GET(request: NextRequest) {
   try {
     await connectToDatabase();
     const status = request.nextUrl.searchParams.get("status");
-    const filter: FilterQuery<OrderDocument> = status && (ORDER_STATUSES as readonly string[]).includes(status)
+    const filter = status && (ORDER_STATUSES as readonly string[]).includes(status)
       ? { status: status as OrderDocument["status"] }
       : {};
     const page = Math.max(1, Math.min(10000, Number(request.nextUrl.searchParams.get("page")) || 1));
