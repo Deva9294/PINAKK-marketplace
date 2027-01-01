@@ -30,7 +30,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
 
   let dbSession: mongoose.ClientSession | null = null;
   let result: any = null;
-  let failure: "not_found" | "transition" | null = null;
+  let failure: "not_found" | "transition" | "paid_order" | null = null;
   try {
     await connectToDatabase();
     const session = await mongoose.startSession();
@@ -39,6 +39,12 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
       const order = await Order.findById(id).session(session);
       if (!order) { failure = "not_found"; return; }
       if (!transitions[order.status]?.includes(body.status)) { failure = "transition"; return; }
+      // A paid order must go through the refund workflow before cancellation.
+      // Restocking a captured order without reversing its payment creates a loss.
+      if (body.status === "cancelled" && order.paymentStatus === "paid") {
+        failure = "paid_order";
+        return;
+      }
 
       if (body.status === "cancelled") {
         // Restore reserved inventory and write its audit trail in the same
@@ -69,6 +75,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
     });
     if (failure === "not_found") return NextResponse.json({ ok: false, error: "Order not found" }, { status: 404 });
     if (failure === "transition") return NextResponse.json({ ok: false, error: "This order status transition is not allowed" }, { status: 409 });
+    if (failure === "paid_order") return NextResponse.json({ ok: false, error: "This order has a captured payment. Process the refund before cancelling it." }, { status: 409 });
     if (!result) return NextResponse.json({ ok: false, error: "Could not update order" }, { status: 503 });
     return NextResponse.json({ ok: true, order: result });
   } catch (error) {
