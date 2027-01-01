@@ -707,3 +707,38 @@ body{-webkit-font-smoothing:antialiased}
  .pa-topbar{height:58px;padding:0 14px}.pa-content{padding:18px 13px}.pa-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.pa-stats article{padding:12px;grid-template-columns:32px 1fr;column-gap:8px}.pa-stat-icon{width:30px;height:30px}.pa-stats b{font-size:18px}.pa-dashboard-grid{grid-template-columns:1fr;gap:12px}.pa-shortcuts>div{grid-template-columns:1fr 1fr}.pa-card{padding:14px;border-radius:14px}.pa-heading{align-items:flex-start;gap:12px}.pa-heading h1{font-size:25px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pk-hero-visual>img,.pk-category-card,.pk-category-product,.pk-hero-cta,.pa-stats article{transition:none!important}}
+
+
+/* Premium editorial pages: About, Contact, Journal, Shipping, Returns, Privacy, Terms */
+.pk-skip-link{position:absolute;left:14px;top:-60px;z-index:1000;padding:10px 14px;border-radius:10px;background:#ff7a00;color:#fff;font-weight:800}
+.pk-skip-link:focus{top:12px}
+.pk-info-page{min-height:100svh;background:radial-gradient(ellipse at 85% 0,rgba(30,64,175,.07),transparent 32%),#f5f7fb;color:#101b31}
+.pk-info-header{position:sticky;top:0;z-index:40;min-height:78px;padding:12px clamp(16px,4vw,54px);background:rgba(255,255,255,.9);border-bottom:1px solid #e7ecf4;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.pk-info-brand{display:flex;align-items:center;gap:10px;color:#101b31;text-decoration:none}
+.pk-info-brand>span{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#2855d5,#10265f);color:#fff;font-size:21px;font-weight:900;box-shadow:0 8px 20px rgba(30,64,175,.2)}
+.pk-info-brand>b{font-size:19px;letter-spacing:.13em}
+.pk-info-brand>small{display:block;margin-left:-5px;padding-left:12px;border-left:1px solid #e1e7f0;color:#7b879a;font-size:9px}
+.pk-info-header nav{gap:clamp(14px,2.2vw,28px)}
+.pk-info-header nav a{font-size:11px;font-weight:750;color:#56647a;transition:color .18s}
+.pk-info-header nav a:hover{color:#1e40af}
+.pk-info-header nav .pk-info-bag{padding:11px 15px;border-radius:11px;background:#1e40af;color:#fff}
+.pk-info-hero{position:relative;overflow:hidden;padding:clamp(55px,8vw,105px) clamp(18px,7vw,95px) clamp(48px,6vw,76px);background:radial-gradient(circle at 88% 15%,rgba(255,255,255,.18),transparent 25%),linear-gradient(125deg,#0c1c42,#1b3c8c 65%,#294eaa);color:#fff}
+.pk-info-hero:after{content:"";position:absolute;width:390px;height:390px;right:-125px;bottom:-260px;border:1px solid rgba(255,255,255,.2);border-radius:50%;box-shadow:0 0 0 35px rgba(255,255,255,.045),0 0 0 70px rgba(255,255,255,.035)}
+.pk-info-hero>span{position:relative;z-index:1;color:#ffbd80;font-size:10px;font-weight:850;letter-spacing:.18em}
+.pk-info-hero h1{position:relative;z-index:1;max-width:850px;font-size:clamp(36px,6vw,66px);line-height:1.02;letter-spacing:-.055em;font-weight:850}
+.pk-info-hero p{position:relative;z-index:1;max-width:700px;color:#d4def6;font-size:clamp(13px,1.5vw,16px);line-height:1.8}
+.pk-info-content{max-width:1240px;padding:clamp(25px,4vw,48px) clamp(14px,3vw,28px) 65px}
+.pk-info-card{border:1px solid #e5eaf3;border-radius:20px;background:rgba(255,255,255,.94);box-shadow:0 12px 34px rgba(15,29,58,.055);padding:clamp(20px,3vw,30px);transition:transform .2s,box-shadow .2s}
+.pk-info-card:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(15,29,58,.085)}
+.pk-info-card h2{font-weight:850;letter-spacing:-.045em}
+.pk-info-cta{border-radius:22px;box-shadow:0 18px 40px rgba(15,29,58,.13)}
+.pk-info-cta>a{border-radius:12px;box-shadow:0 8px 20px rgba(255,122,0,.22)}
+.pk-contact-card{min-height:230px}
+.pk-blog-card{border-radius:20px}
+.pk-info-footer{padding:35px clamp(16px,4vw,56px);background:linear-gradient(135deg,#09172f,#142d61)}
+@media(max-width:760px){
+ .pk-info-header{min-height:68px;padding:10px 14px}
+ .pk-info-brand>span{width:37px;height:37px}.pk-info-brand>b{font-size:17px}.pk-info-brand>small{display:none}
+ .pk-info-hero{padding:48px 20px 38px}.pk-info-hero h1{font-size:39px}
+ .pk-info-content{padding:20px 13px 42px}.pk-info-card{border-radius:16px}
+}
