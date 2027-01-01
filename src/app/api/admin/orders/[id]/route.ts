@@ -5,6 +5,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import Order from "@/models/Order";
 import Product from "@/models/Product";
 import StockMovement from "@/models/StockMovement";
+import { generateOtp, hashOtp, sendOtpEmail } from "@/lib/otp";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -100,6 +101,17 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
     if (failure === "transition") return NextResponse.json({ ok: false, error: "This order status transition is not allowed" }, { status: 409 });
     if (failure === "paid_order") return NextResponse.json({ ok: false, error: "This order has a captured payment. Process the refund before cancelling it." }, { status: 409 });
     if (!result) return NextResponse.json({ ok: false, error: "Could not update order" }, { status: 503 });
+    if (body.status === "ready") {
+      const order = await Order.findById(id).select("customer.email fulfillmentMethod orderNumber deliveryOtpHash").lean();
+      if (order?.customer?.email) {
+        const code = generateOtp();
+        await Order.updateOne({ _id: id, status: "ready" }, { $set: { deliveryOtpHash: hashOtp(code, "order:" + id), deliveryOtpExpiresAt: new Date(Date.now() + 10 * 60 * 1000), deliveryOtpAttempts: 0, deliveryOtpVerifiedAt: null } });
+        try { await sendOtpEmail(order.customer.email, code, order.fulfillmentMethod === "pickup" ? "pickup" : "delivery"); }
+        catch (error) { console.error("Order handover OTP email failed", error); return NextResponse.json({ ok: false, error: "Order is ready, but OTP email failed. Check Resend configuration and retry OTP." }, { status: 503 }); }
+      } else {
+        return NextResponse.json({ ok: false, error: "Order is ready but has no customer email for handover OTP." }, { status: 409 });
+      }
+    }
     return NextResponse.json({ ok: true, order: result });
   } catch (error) {
     console.error("PATCH /api/admin/orders failed:", error);
