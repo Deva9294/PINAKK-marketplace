@@ -9,7 +9,7 @@ type ProductForm={name:string;slug:string;sku:string;barcode:string;brand:string
 type OrderRecord={_id:string;orderNumber:string;customer:{name:string;phone:string};items:{name:string;quantity:number;unitPrice:number}[];total:number;status:string;paymentStatus:string;paymentMethod?:string;fulfillmentMethod:string;createdAt:string};
 type CustomerRecord={_id:string;name:string;phone:string;email?:string;active:boolean;createdAt:string;stats:{orders:number;spent:number}};
 const blank:ProductForm={name:"",slug:"",sku:"",barcode:"",brand:"",subcategory:"",category:"Stationery",description:"",price:"",gstRate:"",hsnCode:"",compareAtPrice:"",image:"",images:"",tags:"",stock:"0",weight:"",gsm:"",material:"",lowStockThreshold:"5",variants:"[]",specifications:"{}",customDimensions:"",schoolCourse:"",seoTitle:"",seoDescription:""};
-const statuses=["pending","confirmed","processing","ready","shipped","delivered","cancelled"];
+const statuses=["pending","confirmed","processing","ready","accepted","shipped","delivered","cancelled"];
 const money=(n:number)=>"₹"+Number(n||0).toLocaleString("en-IN");
 export default function AdminPage(){
  const [authenticated,setAuthenticated]=useState(false),[checking,setChecking]=useState(true),[email,setEmail]=useState(""),[password,setPassword]=useState("");
