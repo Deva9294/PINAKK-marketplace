@@ -18,8 +18,8 @@ type HeroSlide = { _id?: string; eyebrow: string; title: string; copy: string; c
 const slides: HeroSlide[] = [
   {
     eyebrow: "MADE FOR EVERYDAY DISCOVERIES",
-    title: "Small things. Big possibilities.",
-    copy: "Thoughtful essentials for school, work and home — all in one easy-to-shop place.",
+    title: "Everyday essentials. A more considered way to shop.",
+    copy: "Discover useful finds for school, work and home — thoughtfully brought together, with clear prices and real-time availability.",
     cta: "Explore the collection",
     image: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1800&q=85",
     alt: "Students learning together in a bright classroom",
@@ -27,7 +27,7 @@ const slides: HeroSlide[] = [
   },
   {
     eyebrow: "PAPER, PRINT & CREATE",
-    title: "Bring every idea to life.",
+    title: "Make room for your next big idea.",
     copy: "Find A4 copier paper, glossy sheets, notebooks and useful office supplies.",
     cta: "Shop paper essentials",
     image: "https://images.unsplash.com/photo-1586075010923-2dd4570fb338?auto=format&fit=crop&w=1800&q=85",
@@ -274,7 +274,7 @@ export default function Storefront() {
 
       <section className="pk-section pk-categories" aria-labelledby="pk-category-title">
         <div className="pk-section-heading">
-          <div><span className="pk-kicker">A GOOD PLACE TO START</span><h2 id="pk-category-title">Find your kind of useful.</h2><p>Explore the things you need, all in one place.</p></div>
+          <div><span className="pk-kicker">A GOOD PLACE TO START</span><h2 id="pk-category-title">Find what fits your everyday.</h2><p>Explore by category, discover something useful, and shop with confidence.</p></div>
           <button onClick={() => chooseCategory("All")}>All collections <ArrowUpRight size={17} /></button>
         </div>
         <div className="pk-category-grid">
