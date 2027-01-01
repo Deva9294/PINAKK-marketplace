@@ -291,14 +291,14 @@ export default function Storefront() {
       <section className="pk-products-section" id="pk-products" aria-labelledby="pk-products-title">
         <div className="pk-section pk-products-inner">
           <div className="pk-section-heading">
-            <div><span className="pk-kicker">{catalogueSource === "database" ? "FROM THE PINAKK STORE" : "CATALOGUE TEMPORARILY UNAVAILABLE"}</span><h2 id="pk-products-title">{query ? "Your search results" : category === "All" ? "Worth a closer look." : category + " collection"}</h2><p>Everyday essentials at prices you'll love.</p></div>
+            <div><span className="pk-kicker">{catalogueSource === "database" ? "LIVE FROM THE PINAKK CATALOGUE" : "CATALOGUE TEMPORARILY UNAVAILABLE"}</span><h2 id="pk-products-title">{query ? "Your search results" : category === "All" ? "Shop by category." : category + " collection"}</h2><p>{category === "All" && !query ? "Browse collections curated from products added and published by the store." : "Explore accurate product details, prices and current availability."}</p></div>
             <div className="pk-products-heading-actions"><span className="pk-result-count">{filtered.length} items</span><Link href="/products" className="pk-view-all-products">View all products <ArrowUpRight size={15} /></Link></div>
           </div>
           <div className="pk-filter-row">
             {availableCategories.slice(0, 9).map(item => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}
           </div>
           {catalogueLoading && <div className="pk-product-grid" aria-label="Loading products">{Array.from({ length: 8 }, (_, i) => <article className="pk-product-skeleton" key={i}><div className="pk-skeleton-image"/><div className="pk-skeleton-line short"/><div className="pk-skeleton-line"/><div className="pk-skeleton-line price"/><div className="pk-skeleton-button"/></article>)}</div>}
-          {!catalogueLoading && <div className="pk-product-grid">
+          {!catalogueLoading && (category !== "All" || !!query) && <div className="pk-product-grid">
             {filtered.slice(0, 12).map(p => <article className="pk-product-card" key={p.id}>
               <div className="pk-product-image">
                 <Link href={"/product/" + p.id} aria-label={"View " + p.name}><Image src={p.image} alt={p.name} fill unoptimized sizes="(max-width: 650px) 45vw, 22vw" style={{objectFit:"contain",padding:10,background:"#fff"}} /></Link>
@@ -321,7 +321,7 @@ export default function Storefront() {
         </div>
       </section>
 
-      {categoryShowcases.length > 0 && (
+      {category === "All" && !query && categoryShowcases.length > 0 && (
         <section className="pk-category-showcases" aria-label="Shop products by category">
           {categoryShowcases.map(item => (
             <div className="pk-category-showcase" key={item.slug}>
@@ -329,7 +329,7 @@ export default function Storefront() {
                 <div>
                   <span className="pk-kicker">SHOP BY CATEGORY</span>
                   <h2>{item.name}</h2>
-                  <p>{item.description || "Explore useful picks from this collection."}</p>
+                  <p>{item.description || "Explore useful picks from this collection."} · {item.products.length} featured {item.products.length === 1 ? "product" : "products"}</p>
                 </div>
                 <button type="button" onClick={() => chooseCategory(item.name)}>View category <ArrowUpRight size={16} /></button>
               </div>
@@ -342,8 +342,9 @@ export default function Storefront() {
                     <div className="pk-category-product-copy">
                       <small>{p.subcategory || item.name}</small>
                       <Link href={"/product/" + p.id}>{p.name}</Link>
-                      <div><b>₹{p.price.toLocaleString("en-IN")}</b>{p.oldPrice && p.oldPrice > p.price && <del>₹{p.oldPrice.toLocaleString("en-IN")}</del>}</div>
-                      <span className={p.stock > 0 ? "available" : "unavailable"}>{p.stock > 0 ? "In stock" : "Out of stock"}</span>
+                      <div><b>₹{p.price.toLocaleString("en-IN")}</b>{p.oldPrice && p.oldPrice > p.price && <del>₹{p.oldPrice.toLocaleString("en-IN")}</del>}{p.oldPrice && p.oldPrice > p.price && <em>{Math.round((1 - p.price / p.oldPrice) * 100)}% off</em>}</div>
+                      <span className={p.stock > 0 ? "available" : "unavailable"}>{p.stock > 0 ? "In stock · " + p.stock + " available" : "Out of stock"}</span>
+                      <button className="pk-category-add" disabled={p.stock === 0} onClick={() => add(p)}><Plus size={14}/> Add to bag</button>
                     </div>
                   </article>
                 ))}
