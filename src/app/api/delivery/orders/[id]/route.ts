@@ -3,6 +3,7 @@ import {NextRequest,NextResponse} from "next/server";
 import {connectToDatabase} from "@/lib/mongodb";
 import {readUserSession} from "@/lib/user-auth";
 import Order from "@/models/Order";
+import { hashOtp } from "@/lib/otp";
 export const runtime="nodejs";
 export async function PATCH(request:NextRequest,context:{params:Promise<{id:string}>}){
  const session=await readUserSession(request);
@@ -31,13 +32,19 @@ export async function PATCH(request:NextRequest,context:{params:Promise<{id:stri
    if(!declined)return NextResponse.json({ok:false,error:"Only an accepted delivery can be declined."},{status:409});
    return NextResponse.json({ok:true,status:declined.status});
   }
-  const current=await Order.findOne({_id:id,fulfillmentMethod:"delivery",deliveryBoyId:session.id}).select("status paymentMethod").lean();
+  const current=await Order.findOne({_id:id,fulfillmentMethod:"delivery",deliveryBoyId:session.id}).select("status paymentMethod deliveryOtpHash deliveryOtpExpiresAt deliveryOtpAttempts").lean();
   if(!current)return NextResponse.json({ok:false,error:"Delivery not assigned to this account"},{status:404});
   const allowed:Record<string,string[]>={ready:["shipped"],accepted:["shipped"],shipped:["delivered"]};
   if(!allowed[current.status]?.includes(body.status))return NextResponse.json({ok:false,error:"This delivery update is not allowed"},{status:409});
-  if(body.status==="delivered"&&current.paymentMethod==="cash-on-delivery"&&body.cashCollected!==true)return NextResponse.json({ok:false,error:"Confirm that the COD cash has been collected before completing delivery."},{status:400});
+  if(body.status==="delivered"){
+   if(current.deliveryOtpAttempts>=5)return NextResponse.json({ok:false,error:"Too many incorrect OTP attempts. Ask the store admin to resend a new OTP."},{status:429});
+   const code=typeof body.otp==="string"?body.otp.trim():"";
+   if(!/^[0-9]{6}$/.test(code)||!current.deliveryOtpHash||!current.deliveryOtpExpiresAt||new Date(current.deliveryOtpExpiresAt).getTime()<Date.now())return NextResponse.json({ok:false,error:"A valid customer delivery OTP is required before handover."},{status:400});
+   if(hashOtp(code,"order:"+id)!==current.deliveryOtpHash){await Order.updateOne({_id:id,deliveryBoyId:session.id,status:"shipped"},{$inc:{deliveryOtpAttempts:1}});return NextResponse.json({ok:false,error:"Incorrect delivery OTP."},{status:400})}
+   if(current.paymentMethod==="cash-on-delivery"&&body.cashCollected!==true)return NextResponse.json({ok:false,error:"Confirm COD cash collection before completing delivery."},{status:400});
+  }
   const update:any={status:body.status};
-  if(body.status==="delivered"&&current.paymentMethod==="cash-on-delivery")update.paymentStatus="paid";
+  if(body.status==="delivered"){update.deliveryOtpHash="";update.deliveryOtpVerifiedAt=new Date();if(current.paymentMethod==="cash-on-delivery")update.paymentStatus="paid";}
   const updated=await Order.findOneAndUpdate(
    {_id:id,deliveryBoyId:session.id,status:current.status},
    {$set:update,$push:{statusHistory:{status:body.status,note:body.status==="shipped"?"Delivery partner started delivery":"Delivery partner collected COD cash, marked Payment Done and delivered the order",actorRole:"delivery",actorId:String(session.id),createdAt:new Date()}}},
