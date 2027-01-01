@@ -73,6 +73,7 @@ export default function Storefront() {
   const [catalogue, setCatalogue] = useState<Product[]>([]);
   const [categoryRecords, setCategoryRecords] = useState<CatalogueCategory[]>(catalogueCategories);
   const [catalogueSource, setCatalogueSource] = useState<"unavailable" | "database">("unavailable");
+  const [catalogueLoading, setCatalogueLoading] = useState(true);
   const [slide, setSlide] = useState(0);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
@@ -97,7 +98,8 @@ export default function Storefront() {
           setCatalogueSource("database");
         }
       })
-      .catch(() => setCatalogueSource("unavailable"));
+      .catch(() => setCatalogueSource("unavailable"))
+      .finally(() => setCatalogueLoading(false));
   }, []);
 
   useEffect(() => { localStorage.setItem("pinakk-cart", JSON.stringify(cart)); }, [cart]);
@@ -260,7 +262,8 @@ export default function Storefront() {
           <div className="pk-filter-row">
             {availableCategories.slice(0, 9).map(item => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}
           </div>
-          <div className="pk-product-grid">
+          {catalogueLoading && <div className="pk-product-grid" aria-label="Loading products">{Array.from({ length: 8 }, (_, i) => <article className="pk-product-skeleton" key={i}><div className="pk-skeleton-image"/><div className="pk-skeleton-line short"/><div className="pk-skeleton-line"/><div className="pk-skeleton-line price"/><div className="pk-skeleton-button"/></article>)}</div>}
+          {!catalogueLoading && <div className="pk-product-grid">
             {filtered.slice(0, 12).map(p => <article className="pk-product-card" key={p.id}>
               <div className="pk-product-image">
                 <Link href={"/product/" + p.id} aria-label={"View " + p.name}><Image src={p.image} alt={p.name} fill unoptimized sizes="(max-width: 650px) 45vw, 22vw" /></Link>
@@ -276,8 +279,8 @@ export default function Storefront() {
                 <Link href={"/product/" + p.id} className="pk-product-detail-link">View full details <ArrowUpRight size={14} /></Link>
               </div>
             </article>)}
-          </div>
-          {filtered.length === 0 && <div className="pk-empty"><Search size={30} /><b>{catalogue.length === 0 ? (catalogueSource === "database" ? "No products have been published yet" : "Product catalogue is unavailable") : "Nothing found just yet"}</b><span>{catalogue.length === 0 ? "The storefront only displays products saved and published in the product database. The store team needs to add products in Admin → Products." : "Try another product name or browse all collections."}</span>{catalogue.length === 0 ? <Link href="/products" className="pk-empty-link">Open all products</Link> : <button onClick={() => { setQuery(""); setCategory("All"); }}>Show all products</button>}</div>}
+          </div>}
+          {!catalogueLoading && filtered.length === 0 && <div className="pk-empty"><Search size={30} /><b>{catalogue.length === 0 ? (catalogueSource === "database" ? "No products have been published yet" : "Product catalogue is unavailable") : "Nothing found just yet"}</b><span>{catalogue.length === 0 ? "The storefront only displays products saved and published in the product database. The store team needs to add products in Admin → Products." : "Try another product name or browse all collections."}</span>{catalogue.length === 0 ? <Link href="/products" className="pk-empty-link">Open all products</Link> : <button onClick={() => { setQuery(""); setCategory("All"); }}>Show all products</button>}</div>}
         </div>
       </section>
 
