@@ -66,6 +66,22 @@ export default async function AllProductsPage({ searchParams }: Props) {
       if (categorySlug) categoryMatch.push({ slug: { $regex: "^" + categorySlug + "-" } });
       filter.$or = categoryMatch;
     }
+    if (brand) {
+      const escapedBrand = brand.replace(/[.*+?^${}()|[\]\\]/g, "\\    if (category && category !== "All") {
+      const categoryMatch: Record<string, any>[] = [{ category }];
+      if (categorySlug) categoryMatch.push({ slug: { $regex: "^" + categorySlug + "-" } });
+      filter.$or = categoryMatch;
+    }
+");
+      filter.brand = { $regex: escapedBrand, $options: "i" };
+    }
+    if (minPrice !== undefined || maxPrice !== undefined) {
+      filter.price = {
+        ...(minPrice !== undefined ? { $gte: minPrice } : {}),
+        ...(maxPrice !== undefined ? { $lte: maxPrice } : {})
+      };
+    }
+    if (inStock) filter.stock = { $gt: 0 };
     [products, total] = await Promise.all([
       Product.find(filter).select("_id name slug category subcategory price compareAtPrice image stock tags").sort(sort).skip((page - 1) * 24).limit(24).lean(),
       Product.countDocuments(filter)
