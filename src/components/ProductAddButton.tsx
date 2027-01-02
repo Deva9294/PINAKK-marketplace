@@ -4,9 +4,9 @@ import { useState } from "react";
 import { ShoppingBag, Check } from "lucide-react";
 
 type VariantOption = { id: string; sku?: string; attributes: Record<string,string>; price?: number; stock: number; image?: string };
-type Props = { productId: string; productName: string; maxQuantity: number; variants?: VariantOption[]; disabled?: boolean; disabledLabel?: string };
+type Props = { productId: string; productName: string; maxQuantity: number; basePrice?: number; variants?: VariantOption[]; disabled?: boolean; disabledLabel?: string };
 
-export default function ProductAddButton({ productId, productName, maxQuantity, variants = [], disabled = false, disabledLabel = "Out of stock" }: Props) {
+export default function ProductAddButton({ productId, productName, maxQuantity, basePrice = 0, variants = [], disabled = false, disabledLabel = "Out of stock" }: Props) {
   const [added, setAdded] = useState(false);
   const [selectedVariantId, setSelectedVariantId] = useState("");
   const selectedVariant = variants.find(variant => variant.id === selectedVariantId);
@@ -33,7 +33,7 @@ export default function ProductAddButton({ productId, productName, maxQuantity, 
         <select value={selectedVariantId} onChange={event => { setSelectedVariantId(event.target.value); setAdded(false); }}>
           <option value="">Select size / option</option>
           {variants.map((variant,index) => <option key={variant.id} value={variant.id} disabled={variant.stock < 1}>
-            {Object.entries(variant.attributes).map(([key,value]) => key.replace(/([A-Z])/g," $1") + ": " + value).join(" · ") || "Option " + (index + 1)} — {variant.stock > 0 ? "₹" + (variant.price ?? 0).toLocaleString("en-IN") + " · " + variant.stock + " left" : "Out of stock"}
+            {Object.entries(variant.attributes).map(([key,value]) => key.replace(/([A-Z])/g," $1") + ": " + value).join(" · ") || "Option " + (index + 1)} — {variant.stock > 0 ? "₹" + (variant.price ?? basePrice).toLocaleString("en-IN") + " · " + variant.stock + " left" : "Out of stock"}
           </option>)}
         </select>
       </label>}
