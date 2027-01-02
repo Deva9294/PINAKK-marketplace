@@ -67,7 +67,7 @@ async function getProduct(id: string): Promise<ProductView | null> {
       category: product.category || "Products", subcategory: product.subcategory || "",
       description: product.description || "", price: Number(product.price || 0),
       oldPrice: typeof product.compareAtPrice === "number" ? product.compareAtPrice : undefined,
-      image: images[0] || "/pinakk-logo.svg", images: images.length ? images : ["/pinakk-logo.svg"],
+      image: images[0] || "/pinakk-icon.png", images: images.length ? images : ["/pinakk-icon.png"],
       stock: Number(product.stock || 0), sku: product.sku || "", barcode: product.barcode || "",
       brand: product.brand || "", gstRate: typeof product.gstRate === "number" ? product.gstRate : undefined,
       hsnCode: product.hsnCode || "", weight: typeof product.weight === "number" ? product.weight : undefined,
@@ -139,7 +139,7 @@ export default async function ProductPage({ params }: PageProps) {
     <main className="pk-detail-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <header className="pk-detail-header">
-        <Link href="/" className="pk-detail-brand"><span>P✦</span><b>PINAKK</b></Link>
+        <Link href="/" className="pk-detail-brand"><img src="/pinakk-icon.png" alt="PINAKK" /><b>PINAKK</b></Link>
         <div className="pk-detail-header-actions"><Link href="/cart">Shopping bag ↗</Link><Link href="/">Continue shopping</Link></div>
       </header>
       <nav className="pk-detail-breadcrumb" aria-label="Breadcrumb">
