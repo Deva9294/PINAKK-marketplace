@@ -78,7 +78,7 @@ export default function CartPage() {
   }
 
   return <main className="cart-page">
-    <Link href="/" className="brand"><span className="brand-mark">P</span><span><b>PINAKK</b><small>EVERYDAY, MADE EASIER</small></span></Link>
+    <Link href="/" className="brand"><img src="/pinakk-icon.png" alt="PINAKK" /><span><b>PINAKK</b><small>SHOP SMART · LIVE BETTER</small></span></Link>
     <div className="cart-wrap">
       <Link href="/" className="back"><ArrowLeft size={16}/> Continue shopping</Link>
       <h1 className="cart-title">Your shopping bag</h1>
