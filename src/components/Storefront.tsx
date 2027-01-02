@@ -230,7 +230,7 @@ export default function Storefront() {
             </div>
           )}
         </div>
-        <Link className="pk-action-link" href="/customer"><UserRound /><span>Account</span></Link>
+        <Link className="pk-sell-header" href="/seller"><Store size={16}/><span>Sell on PINAKK</span></Link>\n        <Link className="pk-action-link" href="/customer"><UserRound /><span>Account</span></Link>
         <Link className="pk-action-link pk-wishlist-link" href="/customer"><Heart /><span>Saved</span>{wishlist.length > 0 && <b>{wishlist.length}</b>}</Link>
         <Link className="pk-bag-link" href="/cart"><ShoppingBag /><span>Bag</span><b>{count}</b></Link>
       </header>
@@ -270,6 +270,13 @@ export default function Storefront() {
         <div><Truck /><span><b>Local convenience</b><small>Pickup and delivery options</small></span></div>
         <div><Headphones /><span><b>Friendly support</b><small>Talk to our team when needed</small></span></div>
         <div><PackageCheck /><span><b>Easy checkout</b><small>Simple and secure ordering</small></span></div>
+      </section>
+
+      <section className="pk-marketplace-strip" aria-label="Marketplace benefits">
+        <div><span className="pk-marketplace-icon"><ShieldCheck /></span><span><b>Trusted shopping</b><small>Clear product and seller information</small></span></div>
+        <div><span className="pk-marketplace-icon"><Truck /></span><span><b>Track every order</b><small>Order updates from dispatch to delivery</small></span></div>
+        <div><span className="pk-marketplace-icon"><PackageCheck /></span><span><b>Easy return requests</b><small>Eligible items covered by our policy</small></span></div>
+        <div><span className="pk-marketplace-icon"><Headphones /></span><span><b>Help when you need it</b><small>Reach the PINAKK support team</small></span></div>
       </section>
 
       <section className="pk-section pk-categories" aria-labelledby="pk-category-title">
@@ -368,6 +375,12 @@ export default function Storefront() {
           ))}
         </section>
       )}
+
+      <section className="pk-seller-banner" aria-label="Sell on PINAKK">
+        <div className="pk-seller-banner-mark"><Store size={34} /><span>SELLER<br/>CENTRE</span></div>
+        <div className="pk-seller-banner-copy"><span className="pk-kicker">GROW YOUR BUSINESS WITH PINAKK</span><h2>Have products to sell?</h2><p>Join the PINAKK marketplace, showcase your catalogue and manage your business online.</p></div>
+        <Link href="/seller">Explore seller centre <ArrowUpRight size={17}/></Link>
+      </section>
 
       <section className="pk-story-banner">
         <div className="pk-story-image"><Image src="https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=1200&q=85" alt="Warm everyday home and lifestyle essentials" fill sizes="(max-width: 700px) 100vw, 50vw" /></div>
