@@ -10,6 +10,20 @@ export const dynamic = "force-dynamic";
 
 const text = (value: unknown, max: number) => typeof value === "string" ? value.trim().slice(0, max) : "";
 
+export async function GET(request: NextRequest, context: { params: Promise<{ orderId: string }> }) {
+  if (!(await isAdminRequest(request))) return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+  const { orderId } = await context.params;
+  if (!mongoose.isValidObjectId(orderId)) return NextResponse.json({ ok: false, error: "Invalid order ID" }, { status: 400 });
+  try {
+    await connectToDatabase();
+    const shipment = await Shipment.findOne({ orderId }).lean();
+    return NextResponse.json({ ok: true, shipment: shipment || null });
+  } catch (error) {
+    console.error("GET /api/admin/shipments failed:", error);
+    return NextResponse.json({ ok: false, error: "Could not load shipment details" }, { status: 503 });
+  }
+}
+
 export async function PATCH(request: NextRequest, context: { params: Promise<{ orderId: string }> }) {
   if (!(await isAdminRequest(request))) return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   const { orderId } = await context.params;
@@ -21,7 +35,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ o
   const carrier = text(body?.carrier, 100);
   const trackingNumber = text(body?.trackingNumber, 120);
   const trackingUrl = text(body?.trackingUrl, 2000);
-  const status = text(body?.status, 40);
+  const status = text(body?.status, 40);\n  const requestedMethod = text(body?.method, 20);\n  if (requestedMethod && !["local-rider", "courier", "pickup"].includes(requestedMethod)) return NextResponse.json({ ok: false, error: "Invalid shipment method" }, { status: 400 });
   const allowed = ["pending", "assigned", "picked_up", "in_transit", "out_for_delivery", "delivered", "failed", "cancelled", "returned"];
   if (status && !allowed.includes(status)) return NextResponse.json({ ok: false, error: "Invalid shipment status" }, { status: 400 });
   if (trackingUrl) {
@@ -33,7 +47,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ o
     if (body.estimatedDeliveryAt === null || body.estimatedDeliveryAt === "") estimatedDeliveryAt = null;
     else { const parsed = new Date(body.estimatedDeliveryAt); if (Number.isNaN(parsed.getTime())) return NextResponse.json({ ok: false, error: "Invalid estimated delivery date" }, { status: 400 }); estimatedDeliveryAt = parsed; }
   }
-  if (!carrier && !trackingNumber && !trackingUrl && !status && estimatedDeliveryAt === undefined) {
+  if (!carrier && !trackingNumber && !trackingUrl && !status && !requestedMethod && estimatedDeliveryAt === undefined) {
     return NextResponse.json({ ok: false, error: "Provide at least one shipment field to update" }, { status: 400 });
   }
 
@@ -45,7 +59,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ o
       return NextResponse.json({ ok: false, error: "Shipment details can only be updated for delivery orders that are ready or in progress" }, { status: 409 });
     }
     const existing = await Shipment.findOne({ orderId }).select("_id method").lean();
-    const method = existing?.method || (carrier || trackingNumber ? "courier" : "local-rider");
+    const method = requestedMethod || existing?.method || (carrier || trackingNumber ? "courier" : "local-rider");\n    const set: Record<string, unknown> = {};\n    if (requestedMethod) set.method = requestedMethod;
     const set: Record<string, unknown> = {};
     if (body.carrier !== undefined) set.carrier = carrier;
     if (body.trackingNumber !== undefined) set.trackingNumber = trackingNumber;
