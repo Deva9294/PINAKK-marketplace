@@ -53,6 +53,8 @@ async function getProduct(id: string): Promise<ProductView | null> {
     await connectToDatabase();
     const product = await ProductModel.findOne({
       active: true,
+      // Legacy/admin products remain visible; seller products need explicit approval.
+      $or: [{ sellerId: null }, { sellerApprovalStatus: "approved" }],
       ...(mongoose.isValidObjectId(id) ? { _id: id } : { slug: id })
     }).lean() as any;
     if (!product) return null;
