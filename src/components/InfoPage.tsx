@@ -13,7 +13,7 @@ export default function InfoPage({ eyebrow, title, intro, children }: InfoPagePr
     <main className="pk-info-page">
       <a className="pk-skip-link" href="#main-content">Skip to content</a>
       <header className="pk-info-header">
-        <Link href="/" className="pk-info-brand" aria-label="PINAKK home"><span aria-hidden="true">P✦</span><b>PINAKK</b><small>Shop Smart, Live Better</small></Link>
+        <Link href="/" className="pk-info-brand" aria-label="PINAKK home"><img src="/pinakk-logo.png" alt="PINAKK — Shop Smart, Live Better" /></Link>
         <nav aria-label="Main navigation">
           <Link href="/products">Shop</Link>
           <Link href="/about">About</Link>
@@ -29,7 +29,7 @@ export default function InfoPage({ eyebrow, title, intro, children }: InfoPagePr
       </section>
       <div className="pk-info-content" id="main-content">{children}</div>
       <footer className="pk-info-footer">
-        <div><b>PINAKK</b><p>Shop Smart, Live Better.</p></div>
+        <div><img src="/pinakk-logo.png" alt="PINAKK — Shop Smart, Live Better" /><p>Shop Smart, Live Better.</p></div>
         <div><Link href="/shipping">Shipping</Link><Link href="/returns">Returns & support</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div>
         <small>© {new Date().getFullYear()} PINAKK · Rehti, Madhya Pradesh</small>
       </footer>
