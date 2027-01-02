@@ -16,7 +16,7 @@ export async function PATCH(request:NextRequest,context:{params:Promise<{id:stri
   await connectToDatabase();
   if(body.status==="accepted"){
    const accepted=await Order.findOneAndUpdate(
-    {_id:id,fulfillmentMethod:"delivery",status:"ready",deliveryBoyId:null},
+    {_id:id,fulfillmentMethod:"delivery",status:"ready",$or:[{deliveryBoyId:null},{deliveryBoyId:session.id}]},
     {$set:{deliveryBoyId:session.id,status:"accepted"},$push:{statusHistory:{status:"accepted",note:"Delivery partner accepted the order",actorRole:"delivery",actorId:String(session.id),createdAt:new Date()}}},
     {new:true,runValidators:true}
    ).select("status orderNumber").lean();
