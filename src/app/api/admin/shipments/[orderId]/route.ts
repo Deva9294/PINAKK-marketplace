@@ -59,10 +59,27 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ o
 
   try {
     await connectToDatabase();
-    const order = await Order.findById(orderId).select("_id orderNumber fulfillmentMethod status deliveryBoyId").lean();
+    const order = await Order.findById(orderId).select("_id orderNumber fulfillmentMethod status deliveryBoyId paymentStatus").lean();
     if (!order) return NextResponse.json({ ok: false, error: "Order not found" }, { status: 404 });
     if (order.fulfillmentMethod !== "delivery" || !["ready", "accepted", "shipped", "delivered"].includes(order.status)) {
       return NextResponse.json({ ok: false, error: "Shipment details can only be updated for delivery orders that are ready or in progress" }, { status: 409 });
+    }
+    // Shipment metadata must never bypass the authoritative order/delivery workflow.
+    // Only the delivery partner's OTP-verified order transition can make an order delivered.
+    if (status === "delivered" && order.status !== "delivered") {
+      return NextResponse.json({ ok: false, error: "Mark the order delivered through the delivery workflow after customer OTP verification. Shipment status cannot complete an order." }, { status: 409 });
+    }
+    if (["picked_up", "in_transit", "out_for_delivery"].includes(status) && order.status !== "shipped") {
+      return NextResponse.json({ ok: false, error: "Shipment can move in transit only after the order is marked shipped by its assigned delivery partner." }, { status: 409 });
+    }
+    if (status === "assigned" && !["ready", "accepted"].includes(order.status)) {
+      return NextResponse.json({ ok: false, error: "A shipment can be assigned only while the order is ready or accepted." }, { status: 409 });
+    }
+    if (status === "pending" && order.status !== "ready") {
+      return NextResponse.json({ ok: false, error: "A pending shipment is valid only while the order is ready for dispatch." }, { status: 409 });
+    }
+    if (["failed", "cancelled", "returned"].includes(status)) {
+      return NextResponse.json({ ok: false, error: "Use the order cancellation or returns workflow to record this outcome; shipment metadata cannot change the order lifecycle." }, { status: 409 });
     }
     const existing = await Shipment.findOne({ orderId }).select("_id method").lean();
     const method = requestedMethod || existing?.method || (carrier || trackingNumber ? "courier" : "local-rider");
