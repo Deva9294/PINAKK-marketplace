@@ -934,3 +934,23 @@ body{-webkit-font-smoothing:antialiased}
  .pk-hero-enter,.pk-hero-visual-enter{animation:none!important}
  .pk-hero-pagination button,.pk-hero-cta{transition:none!important}
 }
+
+
+/* Mobile-first swipe rails for deal picks and fresh arrivals */
+@media(max-width:700px){
+ .pk-home-picks{padding:22px 0 24px;overflow:hidden}
+ .pk-home-picks-heading{padding:0 14px;align-items:flex-end;gap:10px}
+ .pk-home-picks-heading h2{font-size:22px}
+ .pk-home-picks-heading p{font-size:9px;line-height:1.45}
+ .pk-home-picks-heading>a{white-space:nowrap;font-size:8px;gap:3px}
+ .pk-picks-grid{display:flex;gap:11px;overflow-x:auto;overflow-y:hidden;padding:2px 14px 12px;scroll-snap-type:x mandatory;scroll-padding-left:14px;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+ .pk-pick-card{flex:0 0 min(68vw,245px);min-width:0;scroll-snap-align:start;border-radius:14px}
+ .pk-pick-image{height:160px}
+ .pk-pick-copy{padding:10px}
+ .pk-pick-copy>a{font-size:11px;line-height:1.35;min-height:30px}
+ .pk-pick-copy>div>b{font-size:14px}
+ .pk-pick-copy>button{min-height:34px}
+}
+@media(prefers-reduced-motion:reduce){
+ .pk-picks-grid{scroll-behavior:auto}
+}
