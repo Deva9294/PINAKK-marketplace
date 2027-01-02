@@ -39,12 +39,17 @@ const ProductSchema = new Schema({
   seoDescription: { type: String, maxlength: 320, default: "" },
   tags: { type: [String], default: [] },
   stock: { type: Number, required: true, default: 0, min: 0 },
+  // Optional marketplace ownership fields; legacy/admin products remain unchanged.
+  sellerId: { type: Schema.Types.ObjectId, ref: "Seller", default: null, index: true },
+  sellerApprovalStatus: { type: String, enum: ["not_applicable", "pending_review", "approved", "rejected"], default: "not_applicable", index: true },
+  sellerReviewNote: { type: String, trim: true, maxlength: 500, default: "" },
   active: { type: Boolean, default: true, index: true },
 }, { timestamps: true, versionKey: false });
 
 ProductSchema.index({ active: 1, category: 1, createdAt: -1 });
 ProductSchema.index({ active: 1, price: 1 });
 ProductSchema.index({ active: 1, brand: 1 });
+ProductSchema.index({ sellerId: 1, createdAt: -1 });
 
 export type ProductDocument = InferSchemaType<typeof ProductSchema>;
 const Product = (mongoose.models.Product as Model<ProductDocument>) ||
