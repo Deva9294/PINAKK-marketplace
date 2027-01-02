@@ -22,7 +22,11 @@ export default async function AllProductsPage({ searchParams }: Props) {
   const page = Math.max(1, Math.min(10000, Number(params.page) || 1));
   const sortKey = params.sort || "newest";
   const sort: Record<string, 1 | -1> = sortKey === "price-low" ? { price: 1 } : sortKey === "price-high" ? { price: -1 } : { createdAt: -1 };
-  const filter: Record<string, any> = { active: true };
+  const filter: Record<string, any> = {
+    active: true,
+    // Keep legacy/admin catalogue records public while requiring admin approval for seller listings.
+    $and: [{ $or: [{ sellerId: null }, { sellerApprovalStatus: "approved" }] }],
+  };
   const selectedCategory = catalogueCategories.find(c => c.name === category || c.slug === category);
   let categorySlug = selectedCategory?.slug;
   if (query) {
