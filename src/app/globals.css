@@ -920,3 +920,17 @@ body{-webkit-font-smoothing:antialiased}
 .pk-new-arrivals{margin-top:35px}
 @media(max-width:900px){.pk-picks-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.pk-pick-copy{padding:9px}}
 @media(max-width:650px){.pk-home-picks{margin:23px auto 27px;padding:0 10px}.pk-home-picks-heading{margin:0 2px 11px}.pk-home-picks-heading h2{font-size:20px}.pk-home-picks-heading p{max-width:220px;font-size:9px}.pk-home-picks-heading>a{font-size:8px}.pk-picks-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pk-pick-card{border-radius:12px}.pk-pick-image{aspect-ratio:1.15}.pk-pick-copy{gap:5px;padding:9px}.pk-pick-copy>a{font-size:10px;min-height:30px}.pk-pick-copy>div>b{font-size:13px}.pk-pick-copy>button{padding:8px;font-size:9px}}
+
+
+/* Smooth, accessible homepage hero slide transitions */
+@keyframes pk-hero-copy-enter{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes pk-hero-visual-enter{from{opacity:.55;transform:scale(1.025)}to{opacity:1;transform:scale(1)}}
+.pk-hero-enter{animation:pk-hero-copy-enter .48s cubic-bezier(.2,.75,.25,1) both}
+.pk-hero-visual-enter{animation:pk-hero-visual-enter .65s cubic-bezier(.2,.75,.25,1) both}
+.pk-hero-pagination button{transition:width .22s ease,background-color .22s ease,transform .22s ease}
+.pk-hero-pagination button:hover{transform:scale(1.12)}
+.pk-hero-cta{transition:transform .22s ease,box-shadow .22s ease,background-color .22s ease}
+@media(prefers-reduced-motion:reduce){
+ .pk-hero-enter,.pk-hero-visual-enter{animation:none!important}
+ .pk-hero-pagination button,.pk-hero-cta{transition:none!important}
+}
