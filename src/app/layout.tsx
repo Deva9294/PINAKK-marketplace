@@ -24,10 +24,18 @@ export const metadata: Metadata = {
     canonical: "/",
     languages: { "en-IN": "/", "hi-IN": "/" },
   },
+  // Use the owner's original P-symbol image for browser tabs and installed-app icons.
+  // Versioned URL also helps browsers refresh a previously cached placeholder favicon.
   icons: {
-    icon: "/pinakk-icon.png",
-    shortcut: "/pinakk-icon.png",
-    apple: "/pinakk-icon.png",
+    icon: [
+      { url: "/pinakk-icon.png?v=2", type: "image/png", sizes: "any" },
+    ],
+    shortcut: [
+      { url: "/pinakk-icon.png?v=2", type: "image/png" },
+    ],
+    apple: [
+      { url: "/pinakk-icon.png?v=2", type: "image/png" },
+    ],
   },
   keywords: [
     "PINAKK",
