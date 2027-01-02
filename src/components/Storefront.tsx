@@ -87,6 +87,16 @@ export default function Storefront() {
       setCart(Array.isArray(savedCart) ? savedCart.filter((item: any) => item && typeof item.id === "string" && Number.isInteger(item.qty) && item.qty > 0) : []);
       setWishlist(Array.isArray(savedWishlist) ? savedWishlist.filter((id: unknown) => typeof id === "string") : []);
     } catch {}
+    fetch("/api/account/wishlist", { cache: "no-store" })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (Array.isArray(data?.items)) {
+          const ids = data.items.map((item: any) => String(item._id));
+          setWishlist(ids);
+          localStorage.setItem("pinakk-wishlist", JSON.stringify(ids));
+        }
+      })
+      .catch(() => {});
     fetch("/api/banners", { cache: "no-store" })
       .then(r => r.ok ? r.json() : Promise.reject())
       .then(data => {
