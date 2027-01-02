@@ -69,6 +69,22 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
       const order = await Order.findById(id).session(session);
       if (!order) { failure = "not_found"; return; }
       if (!transitions[order.status]?.includes(body.status)) { failure = "transition"; return; }
+      // Seller-owned items must be individually marked ready before the admin
+      // can move a mixed order into the shared ready/handover stage.
+      if (body.status === "ready") {
+        const sellerProducts = await Product.find({
+          _id: { $in: order.items.map((item: any) => item.productId) },
+          sellerId: { $ne: null }
+        }).select("_id").session(session).lean();
+        const sellerProductIds = new Set(sellerProducts.map((product: any) => String(product._id)));
+        const blockedItems = order.items.filter((item: any) =>
+          sellerProductIds.has(String(item.productId)) && (item.sellerFulfillmentStatus || "pending") !== "ready"
+        );
+        if (blockedItems.length) {
+          failure = "seller_items_not_ready";
+          return;
+        }
+      }
       // A paid order must go through the refund workflow before cancellation.
       // Restocking a captured order without reversing its payment creates a loss.
       if (body.status === "cancelled" && order.paymentStatus === "paid") {
@@ -106,6 +122,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
     });
     if (failure === "not_found") return NextResponse.json({ ok: false, error: "Order not found" }, { status: 404 });
     if (failure === "transition") return NextResponse.json({ ok: false, error: "This order status transition is not allowed" }, { status: 409 });
+    if (failure === "seller_items_not_ready") return NextResponse.json({ ok: false, error: "Every seller-owned item must be marked Ready by its seller before the order can move to Ready." }, { status: 409 });
     if (failure === "paid_order") return NextResponse.json({ ok: false, error: "This order has a captured payment. Process the refund before cancelling it." }, { status: 409 });
     if (!result) return NextResponse.json({ ok: false, error: "Could not update order" }, { status: 503 });
     if (body.status === "ready") {
