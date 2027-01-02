@@ -60,8 +60,14 @@ const categoryIconMap: Record<string, typeof Pencil> = {
 function Brand() {
   return (
     <Link href="/" className="pk-brand" aria-label="PINAKK home">
-      <span className="pk-brand-mark">P<span>✦</span></span>
-      <span className="pk-brand-copy"><b>PINAKK</b><small>Shop Smart, Live Better</small></span>
+      <Image
+        src="/pinakk-logo.png"
+        alt="PINAKK — Shop Smart, Live Better"
+        width={205}
+        height={66}
+        priority
+        className="pk-brand-image"
+      />
     </Link>
   );
 }
