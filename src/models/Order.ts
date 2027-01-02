@@ -2,12 +2,22 @@ import mongoose, { Schema, type InferSchemaType, type Model } from "mongoose";
 
 const OrderItemSchema = new Schema({
   productId: { type: Schema.Types.ObjectId, ref: "Product", required: true },
+  variantId: { type: Schema.Types.ObjectId, default: null },
+  variantSku: { type: String, trim: true, uppercase: true, maxlength: 80, default: "" },
+  variantAttributes: { type: Map, of: String, default: {} },
   name: { type: String, required: true, trim: true, maxlength: 160 },
   image: { type: String, default: "", maxlength: 2000 },
   unitPrice: { type: Number, required: true, min: 0 },
   gstRate: { type: Number, min: 0, max: 100 },
   hsnCode: { type: String, trim: true, maxlength: 8, default: "" },
   quantity: { type: Number, required: true, min: 1, max: 20 },
+  // Seller-local fulfilment state; legacy orders safely default to pending.
+  sellerFulfillmentStatus: { type: String, enum: ["pending", "accepted", "processing", "ready"], default: "pending" },
+  sellerStatusHistory: [{
+    status: { type: String, enum: ["pending", "accepted", "processing", "ready"], required: true },
+    note: { type: String, trim: true, maxlength: 240, default: "" },
+    createdAt: { type: Date, default: Date.now }
+  }],
 }, { _id: false });
 
 const OrderSchema = new Schema({

@@ -1,0 +1,31 @@
+name: PINAKK CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, phase-3-database-foundation]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      AUTH_SECRET: "ci-only-secret-value-that-is-not-used-in-production-123456"
+      MONGODB_URI: "mongodb://127.0.0.1:27017/pinakk_ci"
+      NEXT_PUBLIC_SITE_URL: "https://example.invalid"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install --no-package-lock
+      - name: Build application
+        run: npm run build

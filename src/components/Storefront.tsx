@@ -60,14 +60,7 @@ const categoryIconMap: Record<string, typeof Pencil> = {
 function Brand() {
   return (
     <Link href="/" className="pk-brand" aria-label="PINAKK home">
-      <Image
-        src="/pinakk-logo.png"
-        alt="PINAKK — Shop Smart, Live Better"
-        width={205}
-        height={66}
-        priority
-        className="pk-brand-image"
-      />
+      <Image src="/pinakk-logo.png" alt="PINAKK — Shop Smart, Live Better" width={205} height={66} priority className="pk-brand-image" />
     </Link>
   );
 }
@@ -94,6 +87,16 @@ export default function Storefront() {
       setCart(Array.isArray(savedCart) ? savedCart.filter((item: any) => item && typeof item.id === "string" && Number.isInteger(item.qty) && item.qty > 0) : []);
       setWishlist(Array.isArray(savedWishlist) ? savedWishlist.filter((id: unknown) => typeof id === "string") : []);
     } catch {}
+    fetch("/api/account/wishlist", { cache: "no-store" })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (Array.isArray(data?.items)) {
+          const ids = data.items.map((item: any) => String(item._id));
+          setWishlist(ids);
+          localStorage.setItem("pinakk-wishlist", JSON.stringify(ids));
+        }
+      })
+      .catch(() => {});
     fetch("/api/banners", { cache: "no-store" })
       .then(r => r.ok ? r.json() : Promise.reject())
       .then(data => {
@@ -180,10 +183,24 @@ export default function Storefront() {
     setMobileMenu(false);
     document.getElementById("pk-products")?.scrollIntoView({ behavior: "smooth" });
   }
-  function toggleWish(id: string) {
-    setWishlist(old => old.includes(id) ? old.filter(x => x !== id) : [...old, id]);
-    setNotice(wishlist.includes(id) ? "Removed from wishlist" : "Saved to wishlist");
+  async function toggleWish(id: string) {
+    const removing = wishlist.includes(id);
+    setWishlist(old => removing ? old.filter(x => x !== id) : [...old, id]);
+    setNotice(removing ? "Removed from wishlist" : "Saved to wishlist");
     setTimeout(() => setNotice(""), 1800);
+    try {
+      const response = await fetch("/api/account/wishlist", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ productId: id, action: removing ? "remove" : "add" })
+      });
+      if (response.status === 401) return; // Guest wishlist remains on this device.
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Wishlist sync failed");
+      if (Array.isArray(result.ids)) setWishlist(result.ids);
+    } catch {
+      setNotice("Saved on this device; account sync could not complete");
+      setTimeout(() => setNotice(""), 2400);
+    }
   }
 
   const active = heroSlides[slide % heroSlides.length];
@@ -236,8 +253,9 @@ export default function Storefront() {
             </div>
           )}
         </div>
-        <Link className="pk-sell-header" href="https://wa.me/919685535343?text=I%20want%20to%20join%20PINAKK%20as%20a%20seller"><Store size={16}/><span>Sell on PINAKK</span></Link>\n        <Link className="pk-action-link" href="/customer"><UserRound /><span>Account</span></Link>
-        <Link className="pk-action-link pk-wishlist-link" href="/customer"><Heart /><span>Saved</span>{wishlist.length > 0 && <b>{wishlist.length}</b>}</Link>
+        <Link className="pk-sell-header" href="https://wa.me/919685535343?text=I%20want%20to%20join%20PINAKK%20as%20a%20seller"><Store size={16}/><span>Sell on PINAKK</span></Link>
+        <Link className="pk-action-link" href="/customer"><UserRound /><span>Account</span></Link>
+        <Link className="pk-action-link pk-wishlist-link" href="/wishlist"><Heart /><span>Saved</span>{wishlist.length > 0 && <b>{wishlist.length}</b>}</Link>
         <Link className="pk-bag-link" href="/cart"><ShoppingBag /><span>Bag</span><b>{count}</b></Link>
       </header>
 
