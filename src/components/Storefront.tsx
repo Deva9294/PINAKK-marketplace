@@ -111,7 +111,7 @@ export default function Storefront() {
           setCatalogue(data.products.map((p: any) => ({
             id: String(p._id), slug: p.slug, name: p.name, category: p.category, price: p.price,
             oldPrice: p.compareAtPrice, description: p.description,
-            image: p.image || "/pinakk-logo.svg",
+            image: p.image || "/pinakk-icon.png",
             stock: p.stock, subcategory: p.subcategory || "", tags: Array.isArray(p.tags) ? p.tags : [], badge: undefined
           })));
           setCatalogueSource("database");
@@ -288,7 +288,7 @@ export default function Storefront() {
           {categoryTiles.map((item, i) => {
             const Icon = item.icon;
             return <button className={"pk-category-card pk-cat-" + (i % 4)} key={item.title} onClick={() => chooseCategory(item.filter)}>
-              <span className="pk-category-photo"><Image src={item.image || "/pinakk-logo.svg"} alt="" fill unoptimized sizes="(max-width: 700px) 42vw, 22vw" style={{ objectFit: "cover" }} /><i><Icon size={16} /></i></span>
+              <span className="pk-category-photo"><Image src={item.image || "/pinakk-icon.png"} alt="" fill unoptimized sizes="(max-width: 700px) 42vw, 22vw" style={{ objectFit: "cover" }} /><i><Icon size={16} /></i></span>
               <span className="pk-category-info"><b>{item.title}</b><small>{item.productCount ? item.productCount + " products available" : "Explore collection"}</small></span><ArrowUpRight className="pk-category-arrow" size={18} />
             </button>;
           })}
@@ -299,7 +299,7 @@ export default function Storefront() {
             <div className="pk-subcategory-list">
               {(activeCategory.subcategories || []).map(item => (
                 <button key={item} onClick={() => { setQuery(item); document.getElementById("pk-products")?.scrollIntoView({ behavior: "smooth" }); }}>
-                  <span><Image src={activeCategory.image || "/pinakk-logo.svg"} alt={activeCategory.name + " illustrative category"} fill unoptimized sizes="64px" style={{ objectFit: "cover" }} /></span>
+                  <span><Image src={activeCategory.image || "/pinakk-icon.png"} alt={activeCategory.name + " illustrative category"} fill unoptimized sizes="64px" style={{ objectFit: "cover" }} /></span>
                   <b>{item}</b><ArrowUpRight size={14} />
                 </button>
               ))}
@@ -359,7 +359,7 @@ export default function Storefront() {
                 {item.products.map(p => (
                   <article className="pk-category-product" key={p.id}>
                     <Link href={"/product/" + p.id} className="pk-category-product-image" aria-label={"View " + p.name}>
-                      <Image src={p.image || "/pinakk-logo.svg"} alt={p.name} fill unoptimized sizes="(max-width: 700px) 42vw, 18vw" />
+                      <Image src={p.image || "/pinakk-icon.png"} alt={p.name} fill unoptimized sizes="(max-width: 700px) 42vw, 18vw" />
                     </Link>
                     <div className="pk-category-product-copy">
                       <small>{p.subcategory || item.name}</small>
