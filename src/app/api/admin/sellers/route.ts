@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { connectToDatabase } from "@/lib/mongodb";
 import { isAdminRequest } from "@/lib/admin-auth";
 import Seller from "@/models/Seller";
+import Product from "@/models/Product";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -68,6 +69,14 @@ export async function PATCH(request: NextRequest) {
     const seller = await Seller.findByIdAndUpdate(sellerId, { $set: update }, { new: true, runValidators: true })
       .select("userId storeName slug status active commissionRate approvedAt rejectionReason");
     if (!seller) return NextResponse.json({ ok: false, error: "Seller application not found" }, { status: 404 });
+
+    // A suspended seller must not keep marketplace listings visible.
+    // Re-approval republishes only products that already passed product review.
+    await Product.updateMany(
+      { sellerId: seller._id, sellerApprovalStatus: "approved" },
+      { $set: { active: status === "approved" } }
+    );
+
     return NextResponse.json({ ok: true, seller });
   } catch (error) {
     console.error("Seller review failed:", error);
