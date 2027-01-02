@@ -25,7 +25,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
         { customerUserId: session.id },
         { customerUserId: null, "customer.phone": { $in: phoneLookupValues(account.phone) } }
       ]
-    }).select("orderNumber status fulfillmentMethod deliveryBoyId address").lean();
+    }).select("orderNumber status fulfillmentMethod deliveryBoyId address items.name items.quantity items.sellerFulfillmentStatus").lean();
     if (!order) return NextResponse.json({ ok: false, error: "Order not found" }, { status: 404 });
     if (order.fulfillmentMethod !== "delivery" || !order.deliveryBoyId) {
       return NextResponse.json({ ok: true, order, location: null, message: "Courier tracking will appear after a delivery partner is assigned and starts the delivery." });
