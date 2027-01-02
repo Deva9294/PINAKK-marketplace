@@ -32,27 +32,43 @@ export async function PATCH(
 
   try {
     await connectToDatabase();
-    const order = await Order.findById(id);
-
+    const order = await Order.findById(id).select("_id orderNumber fulfillmentMethod status deliveryBoyId").lean();
     if (!order) {
       return NextResponse.json({ ok: false, error: "Order not found" }, { status: 404 });
     }
-    if (order.fulfillmentMethod !== "delivery" || !["ready", "shipped"].includes(order.status)) {
+    if (order.fulfillmentMethod !== "delivery" || order.status !== "ready") {
       return NextResponse.json(
-        { ok: false, error: "Order must be ready for dispatch before assigning delivery" },
+        { ok: false, error: "Only a Ready delivery order can be assigned or reassigned. Shipped orders cannot be reassigned." },
         { status: 409 }
       );
     }
 
-    if (!deliveryBoyId) {
-      order.deliveryBoyId = null;
-    } else {
+    let assignedId: mongoose.Types.ObjectId | null = null;
+    if (deliveryBoyId) {
       const staff: any = await User.findOne({ _id: deliveryBoyId, role: "delivery", active: true }).select("_id").lean();
       if (!staff) return NextResponse.json({ ok: false, error: "Active delivery account not found" }, { status: 404 });
-      order.deliveryBoyId = staff._id;
+      assignedId = staff._id;
     }
-    await order.save();
-    return NextResponse.json({ ok: true, orderNumber: order.orderNumber, deliveryBoyId: order.deliveryBoyId ? String(order.deliveryBoyId) : null });
+
+    const updated = await Order.findOneAndUpdate(
+      { _id: id, fulfillmentMethod: "delivery", status: "ready", deliveryBoyId: order.deliveryBoyId ?? null },
+      {
+        $set: { deliveryBoyId: assignedId },
+        $push: { statusHistory: {
+          status: "ready",
+          note: assignedId ? "Admin assigned delivery partner" : "Admin removed delivery partner assignment",
+          actorRole: "admin",
+          actorId: "admin",
+          createdAt: new Date()
+        } }
+      },
+      { new: true, runValidators: true }
+    ).select("orderNumber deliveryBoyId").lean();
+
+    if (!updated) {
+      return NextResponse.json({ ok: false, error: "Order assignment changed in another session. Refresh and try again." }, { status: 409 });
+    }
+    return NextResponse.json({ ok: true, orderNumber: updated.orderNumber, deliveryBoyId: updated.deliveryBoyId ? String(updated.deliveryBoyId) : null });
   } catch {
     return NextResponse.json({ ok: false, error: "Could not assign delivery" }, { status: 503 });
   }
