@@ -47,13 +47,16 @@ export async function PATCH(request: NextRequest) {
     const next = transitions[current];
     if (!next) return NextResponse.json({ ok: false, error: "This item has no further seller action" }, { status: 409 });
 
+    const currentItemState = current === "pending"
+      ? { $or: [{ sellerFulfillmentStatus: "pending" }, { sellerFulfillmentStatus: { $exists: false } }] }
+      : { sellerFulfillmentStatus: current };
     const updated = await Order.findOneAndUpdate(
-      { _id: orderId, items: { $elemMatch: { productId: product._id, sellerFulfillmentStatus: current } } },
+      { _id: orderId, items: { $elemMatch: { productId: product._id, ...currentItemState } } },
       {
         $set: { "items.$[owned].sellerFulfillmentStatus": next },
         $push: { "items.$[owned].sellerStatusHistory": { status: next, note: "Seller updated item fulfilment", createdAt: new Date() } }
       },
-      { new: true, arrayFilters: [{ "owned.productId": product._id, "owned.sellerFulfillmentStatus": current }] }
+      { new: true, arrayFilters: [{ "owned.productId": product._id, ...(current === "pending" ? { $or: [{ "owned.sellerFulfillmentStatus": "pending" }, { "owned.sellerFulfillmentStatus": { $exists: false } }] } : { "owned.sellerFulfillmentStatus": current }) }] }
     ).select("_id items.productId items.sellerFulfillmentStatus items.sellerStatusHistory").lean() as any;
 
     if (!updated) {
