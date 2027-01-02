@@ -14,7 +14,12 @@ export async function GET(_request: NextRequest, context: Context) {
   if (!mongoose.isValidObjectId(id)) return NextResponse.json({ ok: false, error: "Invalid product id" }, { status: 400 });
   try {
     await connectToDatabase();
-    const product = await Product.findOne({ _id: id, active: true }).lean();
+    const product = await Product.findOne({
+      _id: id,
+      active: true,
+      // Do not expose a seller listing through its direct API until admin approval.
+      $or: [{ sellerId: null }, { sellerApprovalStatus: "approved" }],
+    }).lean();
     if (!product) return NextResponse.json({ ok: false, error: "Product not found" }, { status: 404 });
     return NextResponse.json({ ok: true, product });
   } catch (error) {
