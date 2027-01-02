@@ -134,8 +134,7 @@ export async function POST(request: NextRequest) {
           const before = await Product.findOneAndUpdate(
             { _id: line.productId, active: true, variants: { $elemMatch: { _id: line.variantId, active: true, stock: { $gte: line.quantity } } } },
             { $inc: { "variants.$[variant].stock": -line.quantity } },
-            { arrayFilters: [{ "variant._id": line.variantId, "variant.active": true, "variant.stock": { $gte: line.quantity } }] },
-            { new: false, projection: { name: 1, variants: 1 }, session: transactionSession } as any
+            { arrayFilters: [{ "variant._id": line.variantId, "variant.active": true, "variant.stock": { $gte: line.quantity } }], new: false, projection: { name: 1, variants: 1 }, session: transactionSession }
           ).lean();
           const beforeVariant = (before as any)?.variants?.find((entry: any) => String(entry._id) === line.variantId);
           if (!beforeVariant) throw new CheckoutError("Insufficient stock for " + product.name + " option. Refresh your cart.", 409);
