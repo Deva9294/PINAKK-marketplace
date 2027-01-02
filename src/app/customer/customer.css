@@ -205,3 +205,21 @@
 .pinakk-customer-page .pa-google-button span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#fff;color:#4285f4;font-size:20px;font-weight:900;font-family:Arial,sans-serif;text-shadow:1px 1px #34a853,-1px -1px #ea4335}
 .pinakk-customer-page .pa-auth-divider{display:flex;align-items:center;gap:12px;margin:13px 0;color:#8a94a4;font-size:9px;font-weight:800;letter-spacing:1px}
 .pinakk-customer-page .pa-auth-divider:before,.pinakk-customer-page .pa-auth-divider:after{content:"";height:1px;flex:1;background:#e8edf4}
+
+/* PINAKK role-aware authentication experience */
+.pinakk-customer-page .pinakk-auth-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,480px);gap:clamp(20px,5vw,64px);align-items:center;width:min(100%,1040px);margin:clamp(28px,7vh,72px) auto;padding:clamp(18px,3vw,34px);border:1px solid rgba(148,163,184,.2);border-radius:28px;background:linear-gradient(135deg,#eef3ff 0%,#f8fafc 48%,#fff 100%);box-shadow:0 24px 70px rgba(15,23,42,.08)}
+.pinakk-customer-page .pinakk-auth-aside{padding:clamp(18px,4vw,42px);color:#172554}
+.pinakk-customer-page .pinakk-auth-aside .pa-logo img{width:66px;height:66px;object-fit:contain}
+.pinakk-customer-page .pinakk-auth-aside>small,.pinakk-customer-page .pinakk-auth-shell .pa-kicker{display:block;color:#1e40af;font-size:11px;font-weight:850;letter-spacing:.16em}
+.pinakk-customer-page .pinakk-auth-aside h2{max-width:440px;margin:18px 0 12px;font-size:clamp(30px,4vw,48px);line-height:1.08;letter-spacing:-.045em;color:#10204a}
+.pinakk-customer-page .pinakk-auth-aside p{max-width:420px;color:#52627c;line-height:1.8;font-size:15px}
+.pinakk-customer-page .pinakk-auth-perks{display:grid;gap:12px;margin-top:30px;color:#1e40af;font-size:13px;font-weight:750}
+.pinakk-customer-page .pinakk-auth-shell .pinakk-account-card{width:100%;margin:0;padding:clamp(22px,4vw,36px);border-radius:22px!important}
+.pinakk-customer-page .pinakk-auth-mobile-logo{display:none;align-items:center;gap:9px;margin-bottom:22px;color:#1e40af;font-size:18px}
+.pinakk-customer-page .pinakk-auth-mobile-logo img{width:38px;height:38px;object-fit:contain}
+.pinakk-customer-page .pinakk-auth-role-links{display:grid;gap:8px;margin:18px 0 12px}
+.pinakk-customer-page .pinakk-auth-role-links a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;border:1px solid #e2e8f0;border-radius:11px;background:#f8fafc;color:#172033;text-decoration:none;font-size:12px;font-weight:800;transition:background .18s,border-color .18s,transform .18s}
+.pinakk-customer-page .pinakk-auth-role-links a:hover{background:#eff6ff;border-color:#bfdbfe;transform:translateY(-1px)}
+.pinakk-customer-page .pinakk-auth-role-links a span{color:#1e40af;font-weight:750}
+.pinakk-customer-page .pinakk-auth-shell .pinakk-account-card>small:last-child{line-height:1.6}
+@media(max-width:760px){.pinakk-customer-page .pinakk-auth-shell{grid-template-columns:1fr;width:min(100%,500px);gap:8px;margin:20px auto;padding:10px;border-radius:20px}.pinakk-customer-page .pinakk-auth-aside{display:none}.pinakk-customer-page .pinakk-auth-mobile-logo{display:flex}.pinakk-customer-page .pinakk-auth-shell .pinakk-account-card{padding:24px 18px}.pinakk-customer-page .pinakk-auth-role-links a{padding:11px}}
