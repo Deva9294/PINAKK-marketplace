@@ -25,9 +25,9 @@ export const metadata: Metadata = {
     languages: { "en-IN": "/", "hi-IN": "/" },
   },
   icons: {
-    icon: "/pinakk-logo.svg",
-    shortcut: "/pinakk-logo.svg",
-    apple: "/pinakk-logo.svg",
+    icon: "/pinakk-icon.png",
+    shortcut: "/pinakk-icon.png",
+    apple: "/pinakk-icon.png",
   },
   keywords: [
     "PINAKK",
@@ -57,13 +57,13 @@ export const metadata: Metadata = {
     description:
       "Discover stationery, copies, school books, general items, perfumes, belts, net products and tarpaulin at PINAKK.",
     url: siteUrl,
-    images: [{ url: "/pinakk-logo.svg", alt: "PINAKK – Shop Smart, Live Better" }],
+    images: [{ url: "/pinakk-logo.png", alt: "PINAKK – Shop Smart, Live Better" }],
   },
   twitter: {
     card: "summary",
     title: "PINAKK – Shop Smart, Live Better",
     description: "Shop stationery, school books, printing supplies and everyday essentials.",
-    images: ["/pinakk-logo.svg"],
+    images: ["/pinakk-logo.png"],
   },
   robots: {
     index: true,
