@@ -20,7 +20,11 @@ export default async function AllProductsPage({ searchParams }: Props) {
   const query = (params.q || "").trim().slice(0, 100);
   const category = (params.category || "").trim().slice(0, 80);
   const page = Math.max(1, Math.min(10000, Number(params.page) || 1));
-  const sortKey = params.sort || "newest";\n  const brand = (params.brand || "").trim().slice(0, 100);\n  const minPrice = params.minPrice && Number.isFinite(Number(params.minPrice)) ? Math.max(0, Number(params.minPrice)) : undefined;\n  const maxPrice = params.maxPrice && Number.isFinite(Number(params.maxPrice)) ? Math.max(0, Number(params.maxPrice)) : undefined;\n  const inStock = params.inStock === "1";
+  const sortKey = params.sort || "newest";
+  const brand = (params.brand || "").trim().slice(0, 100);
+  const minPrice = params.minPrice && Number.isFinite(Number(params.minPrice)) ? Math.max(0, Number(params.minPrice)) : undefined;
+  const maxPrice = params.maxPrice && Number.isFinite(Number(params.maxPrice)) ? Math.max(0, Number(params.maxPrice)) : undefined;
+  const inStock = params.inStock === "1";
   const sort: Record<string, 1 | -1> = sortKey === "price-low" ? { price: 1 } : sortKey === "price-high" ? { price: -1 } : { createdAt: -1 };
   const filter: Record<string, any> = {
     active: true,
@@ -75,7 +79,11 @@ export default async function AllProductsPage({ searchParams }: Props) {
     const p = new URLSearchParams();
     if (query) p.set("q", query);
     if (category) p.set("category", category);
-    if (sortKey !== "newest") p.set("sort", sortKey);\n    if (brand) p.set("brand", brand);\n    if (minPrice !== undefined) p.set("minPrice", String(minPrice));\n    if (maxPrice !== undefined) p.set("maxPrice", String(maxPrice));\n    if (inStock) p.set("inStock", "1");
+    if (sortKey !== "newest") p.set("sort", sortKey);
+    if (brand) p.set("brand", brand);
+    if (minPrice !== undefined) p.set("minPrice", String(minPrice));
+    if (maxPrice !== undefined) p.set("maxPrice", String(maxPrice));
+    if (inStock) p.set("inStock", "1");
     p.set("page", String(nextPage));
     return "/products?" + p.toString();
   };
@@ -91,13 +99,17 @@ export default async function AllProductsPage({ searchParams }: Props) {
         <h1 style={{ fontSize: 34, lineHeight: 1.15, margin: "6px 0 8px" }}>All products</h1>
         <p style={{ color: "#64748b", margin: 0 }}>Browse the PINAKK catalogue and open any item to see its complete details.</p>
       </div>
-      <form action="/products" style={{ display: "grid", gridTemplateColumns: "minmax(180px,1fr) minmax(160px,240px) minmax(130px,180px) auto", gap: 10, marginBottom: 22 }}>
+      <form action="/products" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 10, marginBottom: 22 }}>
         <input name="q" defaultValue={query} placeholder="Search products, brand or SKU" style={{ minWidth: 0, padding: "12px 14px", border: "1px solid #dbe2ea", borderRadius: 10 }} />
         <select name="category" defaultValue={category} style={{ padding: "12px", border: "1px solid #dbe2ea", borderRadius: 10, background: "white" }}>
           <option value="">All categories</option>
           {categoryRecords.map(c => <option key={c.slug} value={c.name}>{c.name}</option>)}
         </select>
-        <input name="minPrice" type="number" min="0" defaultValue={params.minPrice || ""} placeholder="Min ₹" aria-label="Minimum price" style={{ minWidth: 0, padding: "12px 14px", border: "1px solid #dbe2ea", borderRadius: 10 }} />\n        <input name="maxPrice" type="number" min="0" defaultValue={params.maxPrice || ""} placeholder="Max ₹" aria-label="Maximum price" style={{ minWidth: 0, padding: "12px 14px", border: "1px solid #dbe2ea", borderRadius: 10 }} />\n        <label style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 13 }}><input type="checkbox" name="inStock" value="1" defaultChecked={inStock} /> In stock only</label>\n        <select name="sort" defaultValue={sortKey} style={{ padding: "12px", border: "1px solid #dbe2ea", borderRadius: 10, background: "white" }}>
+        <input name="brand" defaultValue={brand} placeholder="Brand" aria-label="Filter by brand" style={{ minWidth: 0, padding: "12px 14px", border: "1px solid #dbe2ea", borderRadius: 10 }} />
+        <input name="minPrice" type="number" min="0" defaultValue={params.minPrice || ""} placeholder="Min ₹" aria-label="Minimum price" style={{ minWidth: 0, padding: "12px 14px", border: "1px solid #dbe2ea", borderRadius: 10 }} />
+        <input name="maxPrice" type="number" min="0" defaultValue={params.maxPrice || ""} placeholder="Max ₹" aria-label="Maximum price" style={{ minWidth: 0, padding: "12px 14px", border: "1px solid #dbe2ea", borderRadius: 10 }} />
+        <label style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 13 }}><input type="checkbox" name="inStock" value="1" defaultChecked={inStock} /> In stock only</label>
+        <select name="sort" defaultValue={sortKey} style={{ padding: "12px", border: "1px solid #dbe2ea", borderRadius: 10, background: "white" }}>
           <option value="newest">Recently added</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option>
         </select>
         <button type="submit" style={{ border: 0, borderRadius: 10, padding: "12px 20px", background: "#1e40af", color: "white", fontWeight: 700 }}>Apply</button>
