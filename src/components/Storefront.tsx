@@ -184,6 +184,12 @@ export default function Storefront() {
     setMobileMenu(false);
     document.getElementById("pk-products")?.scrollIntoView({ behavior: "smooth" });
   }
+  function goToNewArrivals() {
+    setCategory("All");
+    setQuery("");
+    setMobileMenu(false);
+    document.getElementById("pk-new-arrivals")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   async function toggleWish(id: string) {
     const removing = wishlist.includes(id);
     setWishlist(old => removing ? old.filter(x => x !== id) : [...old, id]);
@@ -220,7 +226,7 @@ export default function Storefront() {
     .map(item => ({
       ...item,
       productCount: catalogue.filter(p => p.category === item.name || (!!p.slug && p.slug.startsWith(item.slug + "-"))).length,
-      products: catalogue.filter(p => p.category === item.name || (!!p.slug && p.slug.startsWith(item.slug + "-"))).slice(0, 4)
+      products: catalogue.filter(p => p.category === item.name || (!!p.slug && p.slug.startsWith(item.slug + "-"))).sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0)).slice(0, 4)
     }))
     .filter(item => item.products.length > 0);
 
@@ -268,7 +274,7 @@ export default function Storefront() {
           {categoryRecords.map(item =>
             <button key={item.slug} onClick={() => chooseCategory(item.name)}>{item.name}</button>
           )}
-          <button className="pk-offers-link" onClick={() => chooseCategory("All")}><Tag size={14} /> Just arrived</button>
+          <button className="pk-offers-link" onClick={goToNewArrivals}><Tag size={14} /> Just arrived</button>
         </div>
       </nav>
 
@@ -364,7 +370,7 @@ export default function Storefront() {
         </section>
       )}
       {newArrivals.length > 0 && (
-        <section className="pk-home-picks pk-new-arrivals" aria-label="New arrivals">
+        <section id="pk-new-arrivals" className="pk-home-picks pk-new-arrivals" aria-label="New arrivals">
           <div className="pk-home-picks-heading"><div><span className="pk-kicker">FRESH IN THE CATALOGUE</span><h2>Just arrived</h2><p>Recently published products available to shop.</p></div><Link href="/products">Explore new finds <ArrowUpRight size={15}/></Link></div>
           <div className="pk-picks-grid">{newArrivals.map(p => <article className="pk-pick-card" key={"new-"+p.id}>
             <Link href={"/product/"+p.id} className="pk-pick-image"><Image src={p.image || "/pinakk-icon.png"} alt={p.name} fill unoptimized sizes="(max-width:700px) 42vw, 18vw"/><span className="pk-new-tag">NEW</span></Link>
