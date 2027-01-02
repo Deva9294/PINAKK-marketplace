@@ -79,7 +79,7 @@ export default async function AllProductsPage({ searchParams }: Props) {
   return (
     <main style={{ maxWidth: 1220, margin: "0 auto", padding: "24px 18px 64px", color: "#111827", minHeight: "70vh" }}>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap", marginBottom: 26 }}>
-        <Link href="/" style={{ color: "#1e40af", fontWeight: 800, textDecoration: "none", letterSpacing: 1 }}>P✦ PINAKK</Link>
+        <Link href="/" aria-label="PINAKK home" style={{ display: "inline-flex", alignItems: "center" }}><Image src="/pinakk-logo.png" alt="PINAKK — Shop Smart, Live Better" width={160} height={52} priority style={{ width: 160, height: "auto" }} /></Link>
         <nav style={{ display: "flex", gap: 16, fontSize: 14 }}><Link href="/">Home</Link><Link href="/cart">Shopping bag</Link><Link href="/customer">Account</Link></nav>
       </header>
       <div style={{ marginBottom: 22 }}>
