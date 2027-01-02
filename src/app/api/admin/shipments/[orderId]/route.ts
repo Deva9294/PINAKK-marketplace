@@ -68,7 +68,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ o
     if (status) set.status = status;
     const eventDescription = text(body?.eventDescription, 300);
     const eventLocation = text(body?.eventLocation, 180);
-    const update: Record<string, unknown> = { $set: set, $setOnInsert: { orderId, orderNumber: order.orderNumber, method, deliveryUserId: order.deliveryBoyId || null } };
+    const update: Record<string, unknown> = { $set: set, $setOnInsert: { orderId, orderNumber: order.orderNumber, deliveryUserId: order.deliveryBoyId || null } };
     if (status || eventDescription) {
       update.$push = { trackingEvents: { status: status || "updated", description: eventDescription || "Shipment details updated by admin", location: eventLocation, occurredAt: new Date(), source: "admin" } };
     }
