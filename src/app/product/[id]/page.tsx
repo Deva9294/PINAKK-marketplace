@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import mongoose from "mongoose";
 import { notFound } from "next/navigation";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -139,7 +140,7 @@ export default async function ProductPage({ params }: PageProps) {
     <main className="pk-detail-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <header className="pk-detail-header">
-        <Link href="/" className="pk-detail-brand"><span>P✦</span><b>PINAKK</b></Link>
+        <Link href="/" className="pk-detail-brand" aria-label="PINAKK home"><Image src="/pinakk-logo.png" alt="PINAKK — Shop Smart, Live Better" width={160} height={52} priority style={{ width: 160, height: "auto" }} /></Link>
         <div className="pk-detail-header-actions"><Link href="/cart">Shopping bag ↗</Link><Link href="/">Continue shopping</Link></div>
       </header>
       <nav className="pk-detail-breadcrumb" aria-label="Breadcrumb">
