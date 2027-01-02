@@ -67,13 +67,8 @@ export default async function AllProductsPage({ searchParams }: Props) {
       filter.$or = categoryMatch;
     }
     if (brand) {
-      const escapedBrand = brand.replace(/[.*+?^${}()|[\]\\]/g, "\\    if (category && category !== "All") {
-      const categoryMatch: Record<string, any>[] = [{ category }];
-      if (categorySlug) categoryMatch.push({ slug: { $regex: "^" + categorySlug + "-" } });
-      filter.$or = categoryMatch;
+      filter.brand = brand;
     }
-");
-      filter.brand = { $regex: escapedBrand, $options: "i" };
     }
     if (minPrice !== undefined || maxPrice !== undefined) {
       filter.price = {
