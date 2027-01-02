@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
     const limit = Math.max(1, Math.min(50, Number(request.nextUrl.searchParams.get("limit")) || 20));
     const [products, total] = await Promise.all([
       Product.find({ sellerId: access.seller._id }).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit)
-        .select("name slug category price compareAtPrice image images stock active sellerApprovalStatus sellerReviewNote createdAt updatedAt").lean(),
+        .select("name slug category description brand sku price compareAtPrice image images stock active sellerApprovalStatus sellerReviewNote createdAt updatedAt").lean(),
       Product.countDocuments({ sellerId: access.seller._id })
     ]);
     return NextResponse.json({ ok: true, products, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
