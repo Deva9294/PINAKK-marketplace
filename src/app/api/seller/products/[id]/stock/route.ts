@@ -78,6 +78,6 @@ export async function PATCH(request: NextRequest, context: Context) {
     console.error("PATCH /api/seller/products/[id]/stock failed:", error);
     return NextResponse.json({ ok: false, error: "Could not update stock. Please retry." }, { status: 503 });
   } finally {
-    await dbSession.endSession();
+    if (dbSession) await dbSession.endSession();
   }
 }
