@@ -28,16 +28,18 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ o
   if (!(await isAdminRequest(request))) return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   const { orderId } = await context.params;
   if (!mongoose.isValidObjectId(orderId)) return NextResponse.json({ ok: false, error: "Invalid order ID" }, { status: 400 });
-
   let body: any;
   try { body = await request.json(); } catch { return NextResponse.json({ ok: false, error: "Invalid request body" }, { status: 400 }); }
 
   const carrier = text(body?.carrier, 100);
   const trackingNumber = text(body?.trackingNumber, 120);
   const trackingUrl = text(body?.trackingUrl, 2000);
-  const status = text(body?.status, 40);\n  const requestedMethod = text(body?.method, 20);\n  if (requestedMethod && !["local-rider", "courier", "pickup"].includes(requestedMethod)) return NextResponse.json({ ok: false, error: "Invalid shipment method" }, { status: 400 });
-  const allowed = ["pending", "assigned", "picked_up", "in_transit", "out_for_delivery", "delivered", "failed", "cancelled", "returned"];
-  if (status && !allowed.includes(status)) return NextResponse.json({ ok: false, error: "Invalid shipment status" }, { status: 400 });
+  const status = text(body?.status, 40);
+  const requestedMethod = text(body?.method, 20);
+  const methods = ["local-rider", "courier", "pickup"];
+  const statuses = ["pending", "assigned", "picked_up", "in_transit", "out_for_delivery", "delivered", "failed", "cancelled", "returned"];
+  if (requestedMethod && !methods.includes(requestedMethod)) return NextResponse.json({ ok: false, error: "Invalid shipment method" }, { status: 400 });
+  if (status && !statuses.includes(status)) return NextResponse.json({ ok: false, error: "Invalid shipment status" }, { status: 400 });
   if (trackingUrl) {
     try { const url = new URL(trackingUrl); if (url.protocol !== "https:") throw new Error("https required"); }
     catch { return NextResponse.json({ ok: false, error: "Tracking URL must be a valid HTTPS link" }, { status: 400 }); }
@@ -45,7 +47,11 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ o
   let estimatedDeliveryAt: Date | null | undefined;
   if (body?.estimatedDeliveryAt !== undefined) {
     if (body.estimatedDeliveryAt === null || body.estimatedDeliveryAt === "") estimatedDeliveryAt = null;
-    else { const parsed = new Date(body.estimatedDeliveryAt); if (Number.isNaN(parsed.getTime())) return NextResponse.json({ ok: false, error: "Invalid estimated delivery date" }, { status: 400 }); estimatedDeliveryAt = parsed; }
+    else {
+      const parsed = new Date(body.estimatedDeliveryAt);
+      if (Number.isNaN(parsed.getTime())) return NextResponse.json({ ok: false, error: "Invalid estimated delivery date" }, { status: 400 });
+      estimatedDeliveryAt = parsed;
+    }
   }
   if (!carrier && !trackingNumber && !trackingUrl && !status && !requestedMethod && estimatedDeliveryAt === undefined) {
     return NextResponse.json({ ok: false, error: "Provide at least one shipment field to update" }, { status: 400 });
@@ -59,8 +65,8 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ o
       return NextResponse.json({ ok: false, error: "Shipment details can only be updated for delivery orders that are ready or in progress" }, { status: 409 });
     }
     const existing = await Shipment.findOne({ orderId }).select("_id method").lean();
-    const method = requestedMethod || existing?.method || (carrier || trackingNumber ? "courier" : "local-rider");\n    const set: Record<string, unknown> = {};\n    if (requestedMethod) set.method = requestedMethod;
-    const set: Record<string, unknown> = {};
+    const method = requestedMethod || existing?.method || (carrier || trackingNumber ? "courier" : "local-rider");
+    const set: Record<string, unknown> = { method };
     if (body.carrier !== undefined) set.carrier = carrier;
     if (body.trackingNumber !== undefined) set.trackingNumber = trackingNumber;
     if (body.trackingUrl !== undefined) set.trackingUrl = trackingUrl;
@@ -68,7 +74,10 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ o
     if (status) set.status = status;
     const eventDescription = text(body?.eventDescription, 300);
     const eventLocation = text(body?.eventLocation, 180);
-    const update: Record<string, unknown> = { $set: set, $setOnInsert: { orderId, orderNumber: order.orderNumber, deliveryUserId: order.deliveryBoyId || null } };
+    const update: Record<string, unknown> = {
+      $set: set,
+      $setOnInsert: { orderId, orderNumber: order.orderNumber, deliveryUserId: order.deliveryBoyId || null }
+    };
     if (status || eventDescription) {
       update.$push = { trackingEvents: { status: status || "updated", description: eventDescription || "Shipment details updated by admin", location: eventLocation, occurredAt: new Date(), source: "admin" } };
     }
