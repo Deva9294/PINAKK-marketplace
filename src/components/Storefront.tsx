@@ -13,6 +13,7 @@ import type { Product } from "@/lib/products";
 import { catalogueCategories, type CatalogueCategory } from "@/lib/catalogue";
 
 type CartItem = { id: string; qty: number };
+type StoreProduct = Product & { createdAt?: string };
 type HeroSlide = { _id?: string; eyebrow: string; title: string; copy: string; cta?: string; buttonLabel?: string; link?: string; image: string; mobileImage?: string; alt: string; tone: string };
 
 const slides: HeroSlide[] = [
@@ -70,7 +71,7 @@ export default function Storefront() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [notice, setNotice] = useState("");
-  const [catalogue, setCatalogue] = useState<Product[]>([]);
+  const [catalogue, setCatalogue] = useState<StoreProduct[]>([]);
   const [categoryRecords, setCategoryRecords] = useState<CatalogueCategory[]>(catalogueCategories);
   const [catalogueSource, setCatalogueSource] = useState<"unavailable" | "database">("unavailable");
   const [catalogueLoading, setCatalogueLoading] = useState(true);
@@ -118,7 +119,7 @@ export default function Storefront() {
       .then(data => {
         if (Array.isArray(data.products)) {
           setCatalogue(data.products.map((p: any) => ({
-            id: String(p._id), slug: p.slug, name: p.name, category: p.category, price: p.price,
+            id: String(p._id), slug: p.slug, name: p.name, category: p.category, price: p.price, createdAt: p.createdAt,
             oldPrice: p.compareAtPrice, description: p.description,
             image: p.image || "/pinakk-icon.png",
             stock: p.stock, subcategory: p.subcategory || "", tags: Array.isArray(p.tags) ? p.tags : [], badge: undefined
@@ -213,6 +214,8 @@ export default function Storefront() {
     icon: categoryIconMap[item.name] || PackageCheck,
     productCount: catalogue.filter(p => p.category === item.name || (!!p.slug && p.slug.startsWith(item.slug + "-"))).length
   }));
+  const dealPicks = useMemo(() => catalogue.filter(p => p.stock > 0 && !!p.oldPrice && p.oldPrice > p.price).sort((a, b) => ((b.oldPrice! - b.price) / b.oldPrice!) - ((a.oldPrice! - a.price) / a.oldPrice!)).slice(0, 8), [catalogue]);
+  const newArrivals = useMemo(() => [...catalogue].filter(p => p.stock > 0).sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()).slice(0, 8), [catalogue]);
   const categoryShowcases = categoryRecords
     .map(item => ({
       ...item,
@@ -350,6 +353,25 @@ export default function Storefront() {
           </div>
         )}
       </section>
+
+      {dealPicks.length > 0 && (
+        <section className="pk-home-picks" aria-label="Deals and offers">
+          <div className="pk-home-picks-heading"><div><span className="pk-kicker">SAVE ON USEFUL FINDS</span><h2>Deals worth a look</h2><p>Products with a listed offer price, while stocks last.</p></div><Link href="/products">See all offers <ArrowUpRight size={15}/></Link></div>
+          <div className="pk-picks-grid">{dealPicks.map(p => <article className="pk-pick-card" key={"deal-"+p.id}>
+            <Link href={"/product/"+p.id} className="pk-pick-image"><Image src={p.image || "/pinakk-icon.png"} alt={p.name} fill unoptimized sizes="(max-width:700px) 42vw, 18vw"/><span>{Math.round((1-p.price/p.oldPrice!)*100)}% OFF</span></Link>
+            <div className="pk-pick-copy"><small>{p.category}</small><Link href={"/product/"+p.id}>{p.name}</Link><div><b>₹{p.price.toLocaleString("en-IN")}</b><del>₹{p.oldPrice!.toLocaleString("en-IN")}</del></div><button disabled={p.stock<1} onClick={()=>add(p)}><Plus size={14}/> Add to bag</button></div>
+          </article>)}</div>
+        </section>
+      )}
+      {newArrivals.length > 0 && (
+        <section className="pk-home-picks pk-new-arrivals" aria-label="New arrivals">
+          <div className="pk-home-picks-heading"><div><span className="pk-kicker">FRESH IN THE CATALOGUE</span><h2>Just arrived</h2><p>Recently published products available to shop.</p></div><Link href="/products">Explore new finds <ArrowUpRight size={15}/></Link></div>
+          <div className="pk-picks-grid">{newArrivals.map(p => <article className="pk-pick-card" key={"new-"+p.id}>
+            <Link href={"/product/"+p.id} className="pk-pick-image"><Image src={p.image || "/pinakk-icon.png"} alt={p.name} fill unoptimized sizes="(max-width:700px) 42vw, 18vw"/><span className="pk-new-tag">NEW</span></Link>
+            <div className="pk-pick-copy"><small>{p.category}</small><Link href={"/product/"+p.id}>{p.name}</Link><div><b>₹{p.price.toLocaleString("en-IN")}</b>{p.oldPrice && p.oldPrice>p.price && <del>₹{p.oldPrice.toLocaleString("en-IN")}</del>}</div><button disabled={p.stock<1} onClick={()=>add(p)}><Plus size={14}/> Add to bag</button></div>
+          </article>)}</div>
+        </section>
+      )}
 
       <section className="pk-products-section" id="pk-products" aria-labelledby="pk-products-title">
         <div className="pk-section pk-products-inner">
