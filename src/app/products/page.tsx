@@ -13,14 +13,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/products" }
 };
 
-type Props = { searchParams: Promise<{ q?: string; category?: string; page?: string; sort?: string }> };
+type Props = { searchParams: Promise<{ q?: string; category?: string; page?: string; sort?: string; brand?: string; minPrice?: string; maxPrice?: string; inStock?: string }> };
 
 export default async function AllProductsPage({ searchParams }: Props) {
   const params = await searchParams;
   const query = (params.q || "").trim().slice(0, 100);
   const category = (params.category || "").trim().slice(0, 80);
   const page = Math.max(1, Math.min(10000, Number(params.page) || 1));
-  const sortKey = params.sort || "newest";
+  const sortKey = params.sort || "newest";\n  const brand = (params.brand || "").trim().slice(0, 100);\n  const minPrice = params.minPrice && Number.isFinite(Number(params.minPrice)) ? Math.max(0, Number(params.minPrice)) : undefined;\n  const maxPrice = params.maxPrice && Number.isFinite(Number(params.maxPrice)) ? Math.max(0, Number(params.maxPrice)) : undefined;\n  const inStock = params.inStock === "1";
   const sort: Record<string, 1 | -1> = sortKey === "price-low" ? { price: 1 } : sortKey === "price-high" ? { price: -1 } : { createdAt: -1 };
   const filter: Record<string, any> = {
     active: true,
@@ -75,7 +75,7 @@ export default async function AllProductsPage({ searchParams }: Props) {
     const p = new URLSearchParams();
     if (query) p.set("q", query);
     if (category) p.set("category", category);
-    if (sortKey !== "newest") p.set("sort", sortKey);
+    if (sortKey !== "newest") p.set("sort", sortKey);\n    if (brand) p.set("brand", brand);\n    if (minPrice !== undefined) p.set("minPrice", String(minPrice));\n    if (maxPrice !== undefined) p.set("maxPrice", String(maxPrice));\n    if (inStock) p.set("inStock", "1");
     p.set("page", String(nextPage));
     return "/products?" + p.toString();
   };
@@ -97,7 +97,7 @@ export default async function AllProductsPage({ searchParams }: Props) {
           <option value="">All categories</option>
           {categoryRecords.map(c => <option key={c.slug} value={c.name}>{c.name}</option>)}
         </select>
-        <select name="sort" defaultValue={sortKey} style={{ padding: "12px", border: "1px solid #dbe2ea", borderRadius: 10, background: "white" }}>
+        <input name="minPrice" type="number" min="0" defaultValue={params.minPrice || ""} placeholder="Min ₹" aria-label="Minimum price" style={{ minWidth: 0, padding: "12px 14px", border: "1px solid #dbe2ea", borderRadius: 10 }} />\n        <input name="maxPrice" type="number" min="0" defaultValue={params.maxPrice || ""} placeholder="Max ₹" aria-label="Maximum price" style={{ minWidth: 0, padding: "12px 14px", border: "1px solid #dbe2ea", borderRadius: 10 }} />\n        <label style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 13 }}><input type="checkbox" name="inStock" value="1" defaultChecked={inStock} /> In stock only</label>\n        <select name="sort" defaultValue={sortKey} style={{ padding: "12px", border: "1px solid #dbe2ea", borderRadius: 10, background: "white" }}>
           <option value="newest">Recently added</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option>
         </select>
         <button type="submit" style={{ border: 0, borderRadius: 10, padding: "12px 20px", background: "#1e40af", color: "white", fontWeight: 700 }}>Apply</button>
@@ -113,7 +113,7 @@ export default async function AllProductsPage({ searchParams }: Props) {
       </section>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, color: "#64748b", fontSize: 13 }}>
         <span>{total} products found</span>
-        {(query || category) && <Link href="/products" style={{ color: "#1e40af" }}>Clear filters</Link>}
+        {(query || category || brand || minPrice !== undefined || maxPrice !== undefined || inStock) && <Link href="/products" style={{ color: "#1e40af" }}>Clear filters</Link>}
       </div>
       {unavailable ? (
         <div style={{ padding: 28, borderRadius: 16, background: "#fff7ed", color: "#9a3412" }}>The product catalogue is temporarily unavailable. Please try again in a moment.</div>
