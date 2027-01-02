@@ -73,6 +73,8 @@ export async function GET(request: NextRequest) {
     const search = params.get("q")?.trim();
     const minPrice = params.get("minPrice");
     const maxPrice = params.get("maxPrice");
+    const inStock = params.get("inStock") === "1";
+    if (inStock) filter.stock = { $gt: 0 };
 
     if (category && category.length <= 100 && category !== "All") {
       // Accept category display names and canonical slugs. The slug prefix also
