@@ -18,6 +18,7 @@ function slugify(value: string) {
 async function getApprovedSeller(request: NextRequest) {
   const session = await readUserSession(request);
   if (!session || session.role !== "customer") return { error: "Sign in with your seller account", status: 401 as const };
+  await connectToDatabase();
   const seller = await Seller.findOne({ userId: session.id, status: "approved", active: true }).select("_id storeName slug commissionRate").lean();
   if (!seller) return { error: "An approved seller account is required", status: 403 as const };
   return { seller };
