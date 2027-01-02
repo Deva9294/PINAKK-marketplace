@@ -15,7 +15,6 @@ jobs:
     timeout-minutes: 20
     env:
       NEXT_TELEMETRY_DISABLED: "1"
-      NODE_ENV: production
       AUTH_SECRET: "ci-only-secret-value-that-is-not-used-in-production-123456"
       MONGODB_URI: "mongodb://127.0.0.1:27017/pinakk_ci"
       NEXT_PUBLIC_SITE_URL: "https://example.invalid"
