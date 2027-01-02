@@ -273,7 +273,7 @@ export default function Storefront() {
       </nav>
 
       <section className="pk-hero" aria-label="Featured collections">
-        <div className={"pk-hero-copy " + active.tone}>
+        <div key={"hero-copy-" + slide} className={"pk-hero-copy pk-hero-enter " + active.tone}>
           <span className="pk-eyebrow"><i />{active.eyebrow}</span>
           <h1>{active.title}</h1>
           <p>{active.copy}</p>
@@ -285,7 +285,7 @@ export default function Storefront() {
             <span>{slide + 1} <i>/</i> {heroSlides.length}</span>
           </div>
         </div>
-        <div className="pk-hero-visual">
+        <div key={"hero-visual-" + slide} className="pk-hero-visual pk-hero-visual-enter">
           <Image key={active.image + (active.mobileImage || "")} src={active.image} alt={active.alt} fill priority sizes="(max-width: 700px) 100vw, 58vw" style={{objectFit:"cover",objectPosition:"center"}} />
           {active.mobileImage && <img className="pk-hero-mobile-image" src={active.mobileImage} alt={active.alt} />}
           <div className="pk-hero-sticker"><span>PINAKK</span><b>Good finds<br />live here.</b><Sparkles size={20} /></div>
