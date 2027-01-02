@@ -11,7 +11,8 @@ const card:React.CSSProperties={background:"#fff",border:"1px solid #e5eaf2",bor
 export default function SellerDashboard(){
  const [seller,setSeller]=useState<Seller|null>(null),[products,setProducts]=useState<Product[]>([]),[orders,setOrders]=useState<SellerOrder[]>([]),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[user,setUser]=useState<any>(null);
  const [form,setForm]=useState({storeName:"",slug:"",description:"",supportEmail:"",supportPhone:""});
- const [product,setProduct]=useState({name:"",category:"",description:"",price:"",stock:"0",image:"",images:[] as string[],brand:"",sku:""});\n const [imageBusy,setImageBusy]=useState(false);
+ const [product,setProduct]=useState({name:"",category:"",description:"",price:"",stock:"0",image:"",images:[] as string[],brand:"",sku:""});
+ const [imageBusy,setImageBusy]=useState(false);
  const [showProduct,setShowProduct]=useState(false);
  const [editingId,setEditingId]=useState("");
  const [editForm,setEditForm]=useState({name:"",category:"",description:"",price:"",image:"",brand:"",sku:""});
