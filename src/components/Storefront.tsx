@@ -230,7 +230,7 @@ export default function Storefront() {
             </div>
           )}
         </div>
-        <Link className="pk-sell-header" href="/seller"><Store size={16}/><span>Sell on PINAKK</span></Link>\n        <Link className="pk-action-link" href="/customer"><UserRound /><span>Account</span></Link>
+        <Link className="pk-sell-header" href="https://wa.me/919685535343?text=I%20want%20to%20join%20PINAKK%20as%20a%20seller"><Store size={16}/><span>Sell on PINAKK</span></Link>\n        <Link className="pk-action-link" href="/customer"><UserRound /><span>Account</span></Link>
         <Link className="pk-action-link pk-wishlist-link" href="/customer"><Heart /><span>Saved</span>{wishlist.length > 0 && <b>{wishlist.length}</b>}</Link>
         <Link className="pk-bag-link" href="/cart"><ShoppingBag /><span>Bag</span><b>{count}</b></Link>
       </header>
@@ -379,7 +379,7 @@ export default function Storefront() {
       <section className="pk-seller-banner" aria-label="Sell on PINAKK">
         <div className="pk-seller-banner-mark"><Store size={34} /><span>SELLER<br/>CENTRE</span></div>
         <div className="pk-seller-banner-copy"><span className="pk-kicker">GROW YOUR BUSINESS WITH PINAKK</span><h2>Have products to sell?</h2><p>Join the PINAKK marketplace, showcase your catalogue and manage your business online.</p></div>
-        <Link href="/seller">Explore seller centre <ArrowUpRight size={17}/></Link>
+        <Link href="https://wa.me/919685535343?text=I%20want%20to%20join%20PINAKK%20as%20a%20seller">Explore seller centre <ArrowUpRight size={17}/></Link>
       </section>
 
       <section className="pk-story-banner">
