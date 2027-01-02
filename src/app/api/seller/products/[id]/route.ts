@@ -49,8 +49,11 @@ export async function PATCH(request: NextRequest, context: Context) {
     const seller = await Seller.findOne({ userId: session.id, status: "approved", active: true }).select("_id").lean();
     if (!seller) return NextResponse.json({ ok: false, error: "An approved seller account is required" }, { status: 403 });
 
+    const existingProduct = await Product.findOne({ _id: id, sellerId: seller._id }).select("images").lean() as { images?: string[] } | null;
+    if (!existingProduct) return NextResponse.json({ ok: false, error: "Product not found in your seller account" }, { status: 404 });
+    const gallery = [...new Set([image, ...(Array.isArray(existingProduct.images) ? existingProduct.images : [])].filter((url): url is string => typeof url === "string" && url.trim().length > 0))].slice(0, 12);
     const update: Record<string, unknown> = { $set: {
-      name, category, description, price, image, images: [image], brand,
+      name, category, description, price, image, images: gallery, brand,
       compareAtPrice,
       sellerApprovalStatus: "pending_review",
       sellerReviewNote: "",
