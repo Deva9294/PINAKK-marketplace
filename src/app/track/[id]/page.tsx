@@ -6,7 +6,7 @@ import { ArrowLeft, PackageCheck, RefreshCw, Truck } from "lucide-react";
 import LiveCourierMap from "@/components/LiveCourierMap";
 
 type TrackingData = {
-  order: { orderNumber: string; status: string; fulfillmentMethod: string; address?: { lat?: number; lng?: number; line1?: string; city?: string } };
+  order: { orderNumber: string; status: string; fulfillmentMethod: string; items?: Array<{name:string;quantity:number;sellerFulfillmentStatus?:string}>; address?: { lat?: number; lng?: number; line1?: string; city?: string } };
   location: null | { lat: number; lng: number; accuracy?: number; updatedAt: string };
   message: string;
 };
@@ -102,6 +102,7 @@ export default function TrackOrderPage() {
           <div><small>ORDER NUMBER</small><h2>{data.order.orderNumber}</h2><span className={"pa-status " + data.order.status}>{data.order.status}</span></div>
           <p>{data.message}</p>
           <div className="pinakk-track-steps">{steps.map((step, i) => <div key={step} className={steps.indexOf(data.order.status) >= i ? "done" : ""}><i/><span>{step}</span></div>)}</div>
+          {data.order.items?.length ? <section style={{marginTop:18,padding:14,border:"1px solid #e5eaf2",borderRadius:12,background:"#fff"}}><h3 style={{margin:"0 0 10px",fontSize:16}}>Product preparation</h3>{data.order.items.map((item,index)=><div key={index} style={{display:"flex",justifyContent:"space-between",gap:10,padding:"9px 0",borderTop:index?"1px solid #edf1f6":"none",fontSize:13}}><span>{item.name} × {item.quantity}</span><b style={{color:item.sellerFulfillmentStatus==="ready"?"#15803d":"#1e40af"}}>{(item.sellerFulfillmentStatus||"pending").replaceAll("_"," ").toUpperCase()}</b></div>)}</section> : null}
         </section>
         {data.location ? <LiveCourierMap lat={data.location.lat} lng={data.location.lng} updatedAt={data.location.updatedAt} accuracy={data.location.accuracy} destination={Number.isFinite(data.order.address?.lat)&&Number.isFinite(data.order.address?.lng)?{lat:data.order.address!.lat!,lng:data.order.address!.lng!}:null} destinationLabel={[data.order.address?.line1,data.order.address?.city].filter(Boolean).join(", ")||"Customer delivery address"}/> : <section className="pinakk-track-card"><Truck size={28}/><p>{data.message}</p></section>}
       </>}
