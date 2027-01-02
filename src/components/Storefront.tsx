@@ -253,7 +253,8 @@ export default function Storefront() {
             </div>
           )}
         </div>
-        <Link className="pk-sell-header" href="https://wa.me/919685535343?text=I%20want%20to%20join%20PINAKK%20as%20a%20seller"><Store size={16}/><span>Sell on PINAKK</span></Link>\n        <Link className="pk-action-link" href="/customer"><UserRound /><span>Account</span></Link>
+        <Link className="pk-sell-header" href="https://wa.me/919685535343?text=I%20want%20to%20join%20PINAKK%20as%20a%20seller"><Store size={16}/><span>Sell on PINAKK</span></Link>
+        <Link className="pk-action-link" href="/customer"><UserRound /><span>Account</span></Link>
         <Link className="pk-action-link pk-wishlist-link" href="/wishlist"><Heart /><span>Saved</span>{wishlist.length > 0 && <b>{wishlist.length}</b>}</Link>
         <Link className="pk-bag-link" href="/cart"><ShoppingBag /><span>Bag</span><b>{count}</b></Link>
       </header>
