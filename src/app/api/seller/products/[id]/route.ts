@@ -49,15 +49,19 @@ export async function PATCH(request: NextRequest, context: Context) {
     const seller = await Seller.findOne({ userId: session.id, status: "approved", active: true }).select("_id").lean();
     if (!seller) return NextResponse.json({ ok: false, error: "An approved seller account is required" }, { status: 403 });
 
+    const update: Record<string, unknown> = { $set: {
+      name, category, description, price, image, images: [image], brand,
+      compareAtPrice,
+      sellerApprovalStatus: "pending_review",
+      sellerReviewNote: "",
+      active: false
+    } };
+    if (sku) (update.$set as Record<string, unknown>).sku = sku;
+    else update.$unset = { sku: 1 };
+
     const product = await Product.findOneAndUpdate(
       { _id: id, sellerId: seller._id },
-      { $set: {
-        name, category, description, price, image, images: [image], brand, sku,
-        compareAtPrice,
-        sellerApprovalStatus: "pending_review",
-        sellerReviewNote: "",
-        active: false
-      } },
+      update,
       { new: true, runValidators: true }
     ).select("_id name slug category price stock image brand sku sellerApprovalStatus sellerReviewNote active");
 
