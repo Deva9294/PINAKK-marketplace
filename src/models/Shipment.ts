@@ -9,7 +9,7 @@ const TrackingEventSchema = new Schema({
 }, { _id: false });
 
 const ShipmentSchema = new Schema({
-  orderId: { type: Schema.Types.ObjectId, ref: "Order", required: true, index: true },
+  orderId: { type: Schema.Types.ObjectId, ref: "Order", required: true, unique: true },
   orderNumber: { type: String, required: true, trim: true, index: true },
   method: { type: String, enum: ["local-rider", "courier", "pickup"], required: true },
   status: { type: String, enum: ["pending", "assigned", "picked_up", "in_transit", "out_for_delivery", "delivered", "failed", "cancelled", "returned"], default: "pending", index: true },
