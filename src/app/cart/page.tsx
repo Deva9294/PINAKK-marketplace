@@ -5,10 +5,11 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import { products as demoProducts, type Product } from "@/lib/products";
 
-type CartItem = { id: string; qty: number };
+type CartItem = { id: string; variantId?: string; qty: number };
+type CatalogueProduct = Product & { variants?: { id: string; sku?: string; attributes: Record<string,string>; price?: number; stock: number; image?: string }[] };
 
 export default function CartPage() {
-  const [catalogue, setCatalogue] = useState<Product[]>(demoProducts);
+  const [catalogue, setCatalogue] = useState<CatalogueProduct[]>(demoProducts);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [catalogueReady, setCatalogueReady] = useState(false);
@@ -86,9 +87,9 @@ export default function CartPage() {
       <div className="cart-layout">
         <div className="cart-items">{items.map(item => <div className="cart-row" key={item.id}>
           <div className="cart-thumb" style={{ backgroundImage: "url(" + item.product?.image + ")" }}/>
-          <div className="cart-desc"><small>{item.product?.category}</small><b>{item.product?.name || "Product no longer available"}</b><span>{item.product ? "₹" + item.product.price.toLocaleString("en-IN") : "Unavailable"}</span>{(!item.product || (item.product.stock ?? 0) < 1) && <small className="pa-error">{item.product ? "Currently out of stock" : "Remove this item to continue"}</small>}</div>
-          <div className="qty"><button aria-label="Decrease quantity" onClick={() => update(item.id, -1)}><Minus size={14}/></button><b>{item.qty}</b><button aria-label="Increase quantity" disabled={item.qty >= Math.min(20, item.product?.stock ?? 20)} onClick={() => update(item.id, 1)}><Plus size={14}/></button></div>
-          <button className="remove" aria-label="Remove item" onClick={() => setCart(old => old.filter(current => current.id !== item.id))}><Trash2 size={16}/></button>
+          <div className="cart-desc"><small>{item.product?.category}</small><b>{item.product?.name || "Product no longer available"}</b><span>{item.product ? "₹" + item.price.toLocaleString("en-IN") : "Unavailable"}</span>{item.variant && <small>{Object.entries(item.variant.attributes || {}).map(([key,value]) => key + ": " + value).join(" · ")}</small>}{(!item.product || item.variantMissing || item.stock < 1) && <small className="pa-error">{item.variantMissing ? "Selected option is no longer available" : item.product ? "Currently out of stock" : "Remove this item to continue"}</small>}</div>
+          <div className="qty"><button aria-label="Decrease quantity" onClick={() => update(item.id, item.variantId, -1)}><Minus size={14}/></button><b>{item.qty}</b><button aria-label="Increase quantity" disabled={item.qty >= Math.min(20, item.stock)} onClick={() => update(item.id, item.variantId, 1)}><Plus size={14}/></button></div>
+          <button className="remove" aria-label="Remove item" onClick={() => setCart(old => old.filter(current => !(current.id === item.id && (current.variantId || "") === (item.variantId || "")))}><Trash2 size={16}/></button>
         </div>)}</div>
         <aside className="summary"><h3>Order summary</h3><div><span>Subtotal</span><b>₹{total.toLocaleString("en-IN")}</b></div><div><span>Delivery</span><b>Calculated at checkout</b></div><hr/><div className="grand"><span>Estimated total</span><b>₹{total.toLocaleString("en-IN")}</b></div><p>Choose store pickup or home delivery. Pay at the store or in cash when your delivery arrives.</p>{hasStockIssues ? <p className="pa-error">Please remove unavailable items or reduce quantities to the available stock before checkout.</p> : <Link className="primary-btn checkout" href="/checkout">Continue to checkout</Link>}<small className="secure-note">Online payments are currently disabled. Payment is collected at store pickup or in cash on delivery.</small></aside>
       </div>}
