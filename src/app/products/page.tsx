@@ -69,7 +69,6 @@ export default async function AllProductsPage({ searchParams }: Props) {
     if (brand) {
       filter.brand = brand;
     }
-    }
     if (minPrice !== undefined || maxPrice !== undefined) {
       filter.price = {
         ...(minPrice !== undefined ? { $gte: minPrice } : {}),
