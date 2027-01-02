@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
     const product = await Product.create({
       name, slug, category, description, price, stock, image: image || images[0], images,
       compareAtPrice, gstRate, hsnCode: text(input.hsnCode, 8), brand: text(input.brand, 100),
-      subcategory: text(input.subcategory, 100), sku: text(input.sku, 80), tags, specifications,
+      subcategory: text(input.subcategory, 100), sku: text(input.sku, 80) || undefined, tags, specifications,
       weight: Number.isFinite(Number(input.weight)) && Number(input.weight) >= 0 ? Number(input.weight) : undefined,
       sellerId: access.seller._id, sellerApprovalStatus: "pending_review", sellerReviewNote: "",
       active: false
