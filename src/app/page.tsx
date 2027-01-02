@@ -11,7 +11,7 @@ const structuredData = {
       name: "PINAKK",
       alternateName: "PINAKK – Shop Smart, Live Better",
       url: siteUrl,
-      image: siteUrl + "/pinakk-logo.svg",
+      image: siteUrl + "/pinakk-logo.png",
       description: "Online destination for stationery, school books, printing paper, school bags and everyday essentials.",
       telephone: "+919685535343",
       priceRange: "₹₹",
