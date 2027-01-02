@@ -37,9 +37,11 @@ export async function PATCH(request: NextRequest, context: Context) {
     return NextResponse.json({ ok: false, error: "Invalid product ID" }, { status: 400 });
   }
 
-  const dbSession = await mongoose.startSession();
   try {
+    // Establish the Mongoose connection before opening a transaction session.
     await connectToDatabase();
+    const dbSession = await mongoose.startSession();
+    try {
     const seller = await Seller.findOne({ userId: sessionUser.id, status: "approved", active: true })
       .select("_id").lean();
     if (!seller) return NextResponse.json({ ok: false, error: "An approved seller account is required" }, { status: 403 });
@@ -70,14 +72,15 @@ export async function PATCH(request: NextRequest, context: Context) {
       responseProduct = { _id: product._id, name: product.name, stock: nextStock };
     });
 
-    return NextResponse.json({ ok: true, message: "Stock updated and inventory movement recorded", product: responseProduct });
+      return NextResponse.json({ ok: true, message: "Stock updated and inventory movement recorded", product: responseProduct });
+    } finally {
+      await dbSession.endSession();
+    }
   } catch (error) {
     if (error instanceof Error && error.message === "PRODUCT_NOT_FOUND") {
       return NextResponse.json({ ok: false, error: "Product not found in your seller account" }, { status: 404 });
     }
     console.error("PATCH /api/seller/products/[id]/stock failed:", error);
     return NextResponse.json({ ok: false, error: "Could not update stock. Please retry." }, { status: 503 });
-  } finally {
-    if (dbSession) await dbSession.endSession();
   }
 }
