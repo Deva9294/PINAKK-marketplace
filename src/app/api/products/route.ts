@@ -50,7 +50,11 @@ export async function GET(request: NextRequest) {
     await connectToDatabase();
     const params = request.nextUrl.searchParams;
     const includeInactive = params.get("all") === "1" && await isAdminRequest(request);
-    const filter: Record<string, any> = includeInactive ? {} : { active: true };
+    const filter: Record<string, any> = includeInactive ? {} : {
+      active: true,
+      // Legacy/admin catalogue records remain public; seller listings require explicit approval.
+      $and: [{ $or: [{ sellerId: null }, { sellerApprovalStatus: "approved" }] }],
+    };
     const idsParam = params.get("ids");
     if (idsParam) {
       const requestedIds = idsParam.split(",").map(id => id.trim()).filter(Boolean);
@@ -69,6 +73,8 @@ export async function GET(request: NextRequest) {
     const search = params.get("q")?.trim();
     const minPrice = params.get("minPrice");
     const maxPrice = params.get("maxPrice");
+    const inStock = params.get("inStock") === "1";
+    if (inStock) filter.stock = { $gt: 0 };
 
     if (category && category.length <= 100 && category !== "All") {
       // Accept category display names and canonical slugs. The slug prefix also

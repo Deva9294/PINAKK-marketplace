@@ -2,6 +2,8 @@ import mongoose, { Schema, type Model } from "mongoose";
 
 const StockMovementSchema = new Schema({
   productId: { type: Schema.Types.ObjectId, ref: "Product", required: true, index: true },
+  variantId: { type: Schema.Types.ObjectId, default: null, index: true },
+  variantSku: { type: String, trim: true, uppercase: true, maxlength: 80, default: "" },
   productName: { type: String, required: true, trim: true, maxlength: 160 },
   type: { type: String, enum: ["restock", "sale", "adjustment", "order_rollback"], required: true, index: true },
   quantity: { type: Number, required: true },

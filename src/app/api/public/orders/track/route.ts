@@ -4,6 +4,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { phoneLookupValues } from "@/lib/user-auth";
 import Order from "@/models/Order";
 import DeliveryLocation from "@/models/DeliveryLocation";
+import Shipment from "@/models/Shipment";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,24 +23,19 @@ export async function POST(request: NextRequest) {
   try {
     await connectToDatabase();
     const order = await Order.findOne({ _id: orderId, "customer.phone": { $in: phoneLookupValues(phone) } })
-      .select("orderNumber status fulfillmentMethod deliveryBoyId address")
+      .select("orderNumber status fulfillmentMethod deliveryBoyId address items.name items.quantity items.sellerFulfillmentStatus")
       .lean();
     if (!order) return NextResponse.json({ ok: false, error: "Order not found. Check the order link and mobile number." }, { status: 404 });
 
+    const shipment = await Shipment.findOne({ orderId }).select("method status carrier trackingNumber trackingUrl estimatedDeliveryAt shippedAt deliveredAt trackingEvents").lean();
     const location = order.fulfillmentMethod === "delivery" && order.status === "shipped" && order.deliveryBoyId
-      ? await DeliveryLocation.findOne({ orderId, deliveryBoyId: order.deliveryBoyId })
-          .select("lat lng accuracy updatedAt").lean()
+      ? await DeliveryLocation.findOne({ orderId, deliveryBoyId: order.deliveryBoyId }).select("lat lng accuracy updatedAt").lean()
       : null;
-    const message = order.status === "delivered"
-      ? "Order delivered."
-      : location
-        ? "Live courier location"
-        : "Courier tracking appears after the delivery partner starts the delivery and shares GPS.";
+    const message = order.status === "delivered" ? "Order delivered." : location ? "Live courier location" : shipment?.trackingNumber ? "Courier tracking details available." : "Tracking updates will appear as the order moves through delivery.";
     return NextResponse.json({
       ok: true,
-      order: { orderNumber: order.orderNumber, status: order.status, fulfillmentMethod: order.fulfillmentMethod, address: order.address },
-      location,
-      message
+      order: { orderNumber: order.orderNumber, status: order.status, fulfillmentMethod: order.fulfillmentMethod, address: order.address, items: order.items },
+      shipment, location, message
     });
   } catch (error) {
     console.error("Guest order tracking failed:", error);

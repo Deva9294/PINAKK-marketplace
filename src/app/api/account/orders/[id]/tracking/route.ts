@@ -6,6 +6,7 @@ import Order from "@/models/Order";
 import User from "@/models/User";
 import { phoneLookupValues } from "@/lib/user-auth";
 import DeliveryLocation from "@/models/DeliveryLocation";
+import Shipment from "@/models/Shipment";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,15 +26,14 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
         { customerUserId: session.id },
         { customerUserId: null, "customer.phone": { $in: phoneLookupValues(account.phone) } }
       ]
-    }).select("orderNumber status fulfillmentMethod deliveryBoyId address").lean();
+    }).select("orderNumber status fulfillmentMethod deliveryBoyId address items.name items.quantity items.sellerFulfillmentStatus").lean();
     if (!order) return NextResponse.json({ ok: false, error: "Order not found" }, { status: 404 });
-    if (order.fulfillmentMethod !== "delivery" || !order.deliveryBoyId) {
-      return NextResponse.json({ ok: true, order, location: null, message: "Courier tracking will appear after a delivery partner is assigned and starts the delivery." });
-    }
-    const location = order.status === "shipped"
+    const shipment = await Shipment.findOne({ orderId: id }).select("method status carrier trackingNumber trackingUrl estimatedDeliveryAt shippedAt deliveredAt trackingEvents").lean();
+    const location = order.fulfillmentMethod === "delivery" && order.deliveryBoyId && order.status === "shipped"
       ? await DeliveryLocation.findOne({ orderId: id, deliveryBoyId: order.deliveryBoyId }).select("lat lng accuracy heading speed updatedAt history").lean()
       : null;
-    return NextResponse.json({ ok: true, order, location, message: order.status === "delivered" ? "Order delivered." : location ? "Live courier location" : "Waiting for the delivery partner to share GPS location." });
+    const message = order.status === "delivered" ? "Order delivered." : location ? "Live courier location" : shipment?.trackingNumber ? "Courier tracking details available." : "Tracking updates will appear as the order moves through delivery.";
+    return NextResponse.json({ ok: true, order, shipment, location, message });
   } catch {
     return NextResponse.json({ ok: false, error: "Tracking service is temporarily unavailable" }, { status: 503 });
   }

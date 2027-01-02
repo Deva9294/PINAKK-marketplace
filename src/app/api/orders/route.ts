@@ -13,7 +13,7 @@ import StockMovement from "@/models/StockMovement";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-type RequestedItem = { productId: string; quantity: number };
+type RequestedItem = { productId: string; variantId?: string; quantity: number };
 
 class CheckoutError extends Error {
   constructor(message: string, public status: number) {
@@ -66,16 +66,19 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const quantities = new Map<string, number>();
+  const quantities = new Map<string, { productId: string; variantId?: string; quantity: number }>();
   for (const item of items) {
     if (!item || typeof item.productId !== "string" || !mongoose.isValidObjectId(item.productId) ||
+        (item.variantId !== undefined && (typeof item.variantId !== "string" || !mongoose.isValidObjectId(item.variantId))) ||
         !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20) {
       return NextResponse.json({ ok: false, error: "One or more cart items are invalid" }, { status: 400 });
     }
-    quantities.set(item.productId, (quantities.get(item.productId) || 0) + item.quantity);
+    const key = item.productId + ":" + (item.variantId || "base");
+    const current = quantities.get(key);
+    quantities.set(key, { productId: item.productId, ...(item.variantId ? { variantId: item.variantId } : {}), quantity: (current?.quantity || 0) + item.quantity });
   }
-  if ([...quantities.values()].some(quantity => quantity > 20)) {
-    return NextResponse.json({ ok: false, error: "Maximum 20 units per product per order" }, { status: 400 });
+  if ([...quantities.values()].some(line => line.quantity > 20)) {
+    return NextResponse.json({ ok: false, error: "Maximum 20 units per product option per order" }, { status: 400 });
   }
 
   let dbSession: mongoose.ClientSession | null = null;
@@ -107,46 +110,68 @@ export async function POST(request: NextRequest) {
             ...(customer.email ? { email: customer.email.trim() } : {})
           };
 
-      const ids = [...quantities.keys()];
-      const products = await Product.find({ _id: { $in: ids }, active: true }).session(transactionSession).lean();
+      const lines = [...quantities.values()];
+      const ids = [...new Set(lines.map(line => line.productId))];
+      const products = await Product.find({
+        _id: { $in: ids },
+        active: true,
+        // Checkout must enforce the same seller-approval gate as the public catalogue.
+        $or: [{ sellerId: null }, { sellerApprovalStatus: "approved" }]
+      }).session(transactionSession).lean();
       if (products.length !== ids.length) {
         throw new CheckoutError("A product is no longer available. Refresh your cart.", 409);
       }
 
-      // Reserve every item and record its stock movement inside the same transaction.
-      for (const id of ids) {
-        const quantity = quantities.get(id)!;
-        const before = await Product.findOneAndUpdate(
-          { _id: id, active: true, stock: { $gte: quantity } },
-          { $inc: { stock: -quantity } },
-          { new: false, projection: { name: 1, stock: 1 }, session: transactionSession }
-        ).lean();
-        if (!before) {
-          const name = products.find((product: any) => String(product._id) === id)?.name || "one item";
-          throw new CheckoutError("Insufficient stock for " + name + ". Refresh your cart.", 409);
+      // Reserve the exact base SKU or variant atomically and record stock movement in this transaction.
+      for (const line of lines) {
+        const product = products.find((entry: any) => String(entry._id) === line.productId);
+        if (!product) throw new CheckoutError("A product is no longer available. Refresh your cart.", 409);
+        let beforeStock = 0;
+        let movementVariant: any = null;
+        if (line.variantId) {
+          const variant = (product.variants || []).find((entry: any) => String(entry._id) === line.variantId && entry.active !== false);
+          if (!variant) throw new CheckoutError("Selected option is no longer available for " + product.name, 409);
+          const before = await Product.findOneAndUpdate(
+            { _id: line.productId, active: true, variants: { $elemMatch: { _id: line.variantId, active: true, stock: { $gte: line.quantity } } } },
+            { $inc: { "variants.$[variant].stock": -line.quantity } },
+            { arrayFilters: [{ "variant._id": line.variantId, "variant.active": true, "variant.stock": { $gte: line.quantity } }], new: false, projection: { name: 1, variants: 1 }, session: transactionSession }
+          ).lean();
+          const beforeVariant = (before as any)?.variants?.find((entry: any) => String(entry._id) === line.variantId);
+          if (!beforeVariant) throw new CheckoutError("Insufficient stock for " + product.name + " option. Refresh your cart.", 409);
+          beforeStock = Number(beforeVariant.stock || 0);
+          movementVariant = variant;
+        } else {
+          if ((product.variants || []).some((entry: any) => entry.active !== false)) {
+            throw new CheckoutError("Please choose an option for " + product.name + " before checkout.", 400);
+          }
+          const before = await Product.findOneAndUpdate(
+            { _id: line.productId, active: true, stock: { $gte: line.quantity } },
+            { $inc: { stock: -line.quantity } },
+            { new: false, projection: { name: 1, stock: 1 }, session: transactionSession }
+          ).lean();
+          if (!before) throw new CheckoutError("Insufficient stock for " + product.name + ". Refresh your cart.", 409);
+          beforeStock = Number(before.stock || 0);
         }
         await StockMovement.create([{
-          productId: id,
-          productName: before.name,
-          type: "sale",
-          quantity: -quantity,
-          beforeStock: before.stock,
-          afterStock: before.stock - quantity,
-          reference: "checkout",
-          note: "Stock reserved for customer order"
+          productId: line.productId, ...(line.variantId ? { variantId: line.variantId, variantSku: movementVariant?.sku || "" } : {}),
+          productName: product.name, type: "sale", quantity: -line.quantity,
+          beforeStock, afterStock: beforeStock - line.quantity, reference: "checkout",
+          note: line.variantId ? "Variant stock reserved for customer order" : "Stock reserved for customer order"
         }], { session: transactionSession });
       }
 
-      const orderItems = products.map((product: any) => {
-        const quantity = quantities.get(String(product._id))!;
+      const orderItems = lines.map(line => {
+        const product: any = products.find((entry: any) => String(entry._id) === line.productId);
+        const variant: any = line.variantId ? (product.variants || []).find((entry: any) => String(entry._id) === line.variantId) : null;
         return {
           productId: product._id,
+          ...(variant ? { variantId: variant._id, variantSku: variant.sku || "", variantAttributes: variant.attributes || {} } : {}),
           name: product.name,
-          image: product.image || "",
-          unitPrice: product.price,
+          image: (variant?.image || product.image || ""),
+          unitPrice: typeof variant?.price === "number" ? variant.price : product.price,
           gstRate: product.gstRate,
           hsnCode: product.hsnCode || "",
-          quantity
+          quantity: line.quantity
         };
       });
       const subtotal = orderItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
