@@ -50,7 +50,11 @@ export async function GET(request: NextRequest) {
     await connectToDatabase();
     const params = request.nextUrl.searchParams;
     const includeInactive = params.get("all") === "1" && await isAdminRequest(request);
-    const filter: Record<string, any> = includeInactive ? {} : { active: true };
+    const filter: Record<string, any> = includeInactive ? {} : {
+      active: true,
+      // Legacy/admin catalogue records remain public; seller listings require explicit approval.
+      $and: [{ $or: [{ sellerId: null }, { sellerApprovalStatus: "approved" }] }],
+    };
     const idsParam = params.get("ids");
     if (idsParam) {
       const requestedIds = idsParam.split(",").map(id => id.trim()).filter(Boolean);
