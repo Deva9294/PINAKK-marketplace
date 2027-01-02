@@ -303,6 +303,23 @@ export default function Storefront() {
         <div><span className="pk-marketplace-icon"><Headphones /></span><span><b>Help when you need it</b><small>Reach the PINAKK support team</small></span></div>
       </section>
 
+      <section className="pk-quick-discovery" aria-label="Quick category discovery">
+        <div className="pk-quick-discovery-head">
+          <div><span className="pk-kicker">START WITH WHAT YOU NEED</span><h2>Shop your way</h2></div>
+          <Link href="/products">Explore all products <ArrowUpRight size={15}/></Link>
+        </div>
+        <div className="pk-quick-discovery-list">
+          {categoryTiles.slice(0, 6).map((item, i) => {
+            const Icon = item.icon;
+            return <button key={item.title} onClick={() => chooseCategory(item.filter)}>
+              <span className={"pk-quick-icon pk-quick-icon-" + (i % 4)}><Icon size={19}/></span>
+              <span><b>{item.title}</b><small>{item.productCount ? item.productCount + " products" : "Explore now"}</small></span>
+              <ArrowUpRight size={15}/>
+            </button>;
+          })}
+        </div>
+      </section>
+
       <section className="pk-section pk-categories" aria-labelledby="pk-category-title">
         <div className="pk-section-heading">
           <div><span className="pk-kicker">A GOOD PLACE TO START</span><h2 id="pk-category-title">Find what fits your everyday.</h2><p>Explore by category, discover something useful, and shop with confidence.</p></div>
