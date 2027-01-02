@@ -60,7 +60,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
 
   let dbSession: mongoose.ClientSession | null = null;
   let result: any = null;
-  let failure: "not_found" | "transition" | "paid_order" | null = null;
+  let failure: "not_found" | "transition" | "paid_order" | "seller_items_not_ready" | null = null;
   try {
     await connectToDatabase();
     const session = await mongoose.startSession();
