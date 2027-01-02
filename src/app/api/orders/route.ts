@@ -108,7 +108,12 @@ export async function POST(request: NextRequest) {
           };
 
       const ids = [...quantities.keys()];
-      const products = await Product.find({ _id: { $in: ids }, active: true }).session(transactionSession).lean();
+      const products = await Product.find({
+        _id: { $in: ids },
+        active: true,
+        // Checkout must enforce the same seller-approval gate as the public catalogue.
+        $or: [{ sellerId: null }, { sellerApprovalStatus: "approved" }]
+      }).session(transactionSession).lean();
       if (products.length !== ids.length) {
         throw new CheckoutError("A product is no longer available. Refresh your cart.", 409);
       }
