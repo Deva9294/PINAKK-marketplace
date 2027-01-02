@@ -8,6 +8,13 @@ const OrderItemSchema = new Schema({
   gstRate: { type: Number, min: 0, max: 100 },
   hsnCode: { type: String, trim: true, maxlength: 8, default: "" },
   quantity: { type: Number, required: true, min: 1, max: 20 },
+  // Seller-local fulfilment state; legacy orders safely default to pending.
+  sellerFulfillmentStatus: { type: String, enum: ["pending", "accepted", "processing", "ready"], default: "pending" },
+  sellerStatusHistory: [{
+    status: { type: String, enum: ["pending", "accepted", "processing", "ready"], required: true },
+    note: { type: String, trim: true, maxlength: 240, default: "" },
+    createdAt: { type: Date, default: Date.now }
+  }],
 }, { _id: false });
 
 const OrderSchema = new Schema({
