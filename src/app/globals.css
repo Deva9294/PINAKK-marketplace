@@ -861,3 +861,17 @@ body{-webkit-font-smoothing:antialiased}
  .pk-seller-banner-copy p{font-size:9px;line-height:1.55}
  .pk-seller-banner>a{grid-column:1/-1;width:100%;padding:11px;font-size:10px}
 }
+
+
+/* Official owner-supplied PINAKK brand assets */
+.pk-brand-image{display:block;width:clamp(142px,17vw,205px);height:auto;max-height:66px;object-fit:contain;object-position:left center}
+.pk-info-brand img{display:block;width:clamp(175px,22vw,235px);height:auto;max-height:68px;object-fit:contain;object-position:left center}
+.pk-info-footer img{display:block;width:190px;height:auto;max-height:66px;object-fit:contain;object-position:left center}
+.pa-brand img{width:42px;height:42px;flex:0 0 42px;object-fit:contain;border-radius:10px;background:#fff}
+.pa-logo img{display:block;width:76px;height:76px;object-fit:contain;margin:0 auto 12px}
+.pa-mobile-logo{display:inline-flex;align-items:center;gap:7px}
+.pa-mobile-logo img{width:25px;height:25px;object-fit:contain}
+.pk-detail-brand{display:inline-flex;align-items:center;gap:9px}
+.pk-detail-brand img{width:38px;height:38px;object-fit:contain}
+.brand img{width:39px;height:39px;object-fit:contain}
+@media(max-width:700px){.pk-brand-image{width:clamp(118px,38vw,155px);max-height:54px}.pk-info-brand img{width:175px}.pk-info-footer img{width:155px}}
